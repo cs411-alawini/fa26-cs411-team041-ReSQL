@@ -9,7 +9,7 @@ Cloud SQL export. Section 4 sets it up; nothing else about the app changed.
 ```
 backend/    Flask API (app/), tests (tests/), scripts/smoke_test.py, requirements*.txt
 frontend/   React app (src/), unit tests (*.test.ts[x]), browser tests (e2e/)
-database/   schema.sql, triggers.sql, views.sql, seed_lookups.sql, demo_seed.sql, loader/load_data.py
+database/   schema.sql, triggers.sql, procedures.sql, views.sql, seed_lookups.sql, demo_seed.sql, loader/load_data.py
 ```
 
 ## 1. Backend
@@ -60,7 +60,9 @@ python scripts/smoke_test.py --write --admin-email you@illinois.edu --admin-pass
 
 Each check prints PASS, WARN or FAIL, and the script exits with 1 if anything failed. The read-only run changes nothing. The `--write` run cleans up after itself through the delete rules, and its last line confirms that no test account was left behind.
 
-WARN lines for the six triggers mean the database doesn't have them. The app still works, because it never writes rows that break those rules and it checks the chosen-route rule itself. To add them, run `database/triggers.sql` against the database; it adds triggers only and leaves the tables alone.
+WARN lines for the triggers mean the database doesn't have them. The six Stage 2 ones only enforce rules, so the app still works without them: it never writes rows that break those rules and it checks the chosen-route rule itself. `trg_crashreport_status_log` is different — without it the moderation history on the Reports page stays empty. To add them all, run `database/triggers.sql` against the database; it adds triggers only and leaves the tables alone.
+
+A FAIL for `sp_run_subscription_alerts` means `database/procedures.sql` has not been loaded. The alert job calls that procedure, so run it before using Saved → Alerts & subscriptions.
 
 ### Useful commands
 
@@ -147,11 +149,12 @@ The export is a single `.sql.gz` file that creates and fills a database called `
    gzcat Cloud_SQL_Export_*.sql.gz | mysql -u root --max-allowed-packet=1G --binary-mode
    ```
    On Windows, unzip it first and use `mysql -u root -p -e "source C:/path/to/export.sql"`.
-4. Cloud SQL's export leaves out triggers, and the view it does export names a definer that
-   does not exist on your machine. Recreate both:
+4. Cloud SQL's export leaves out triggers and stored procedures, and the view it does export
+   names a definer that does not exist on your machine. Recreate all three:
    ```
    mysql -u root resql < database/views.sql
    mysql -u root resql < database/triggers.sql
+   mysql -u root resql < database/procedures.sql
    ```
 5. Check it: `cd backend; python scripts/smoke_test.py` should end with `0 failed`.
 

@@ -160,6 +160,22 @@ export interface SavedLocation {
   cell_id: string;
 }
 
+/** One status change, written by the trg_crashreport_status_log trigger. */
+export interface ModerationEntry {
+  log_id: number;
+  old_status: Report['status'];
+  new_status: Report['status'];
+  changed_by: string | null;
+  changed_at: string;
+}
+
+/** What the SERIALIZABLE moderation transaction did. */
+export interface ModerateResult {
+  report: Report;
+  net_votes: number;
+  also_removed: { report_id: number; reason: string; net_votes: number }[];
+}
+
 export interface Report {
   report_id: number;
   user_id: number;

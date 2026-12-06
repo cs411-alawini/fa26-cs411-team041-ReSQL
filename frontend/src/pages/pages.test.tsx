@@ -24,7 +24,7 @@ vi.mock('../api/client', async (orig) => {
       locations: fn(), geocode: fn(), analyzeRoute: fn(), chooseRouteOption: fn(), routeHistory: fn(), deleteRoute: fn(),
       createLocation: fn(), updateLocation: fn(), deleteLocation: fn(), subscriptions: fn(), alerts: fn(), lookups: fn(),
       createSubscription: fn(), updateSubscription: fn(), deleteSubscription: fn(), runAlerts: fn(), reports: fn(),
-      createReport: fn(), updateReport: fn(), deleteReport: fn(), vote: fn(), unvote: fn(), moderate: fn(),
+      createReport: fn(), updateReport: fn(), deleteReport: fn(), vote: fn(), unvote: fn(), moderate: fn(), reportHistory: fn(),
       searchCrashes: fn(), crashStats: fn(), crashDetail: fn(), counties: fn(), updateProfile: fn(), deleteAccount: fn(),
     },
   };
@@ -147,8 +147,25 @@ describe('SavedRoutesPage', () => {
     await userEvent.selectOptions(screen.getByLabelText('Condition'), '4');
     await userEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
     expect(m.createSubscription).toHaveBeenCalledWith(3, 4, 10);
-    await userEvent.click(screen.getByRole('button', { name: 'Run alert job now' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Check my subscriptions now' }));
+    expect(m.runAlerts).toHaveBeenLastCalledWith();
     expect(await screen.findByText('Checked 2 subscriptions, sent 1 alerts.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Run alert job now' }));
+    expect(m.runAlerts).toHaveBeenLastCalledWith('all');
+    expect(await screen.findByText('Checked 2 subscriptions across all users, sent 1 alerts.')).toBeInTheDocument();
+  });
+
+  it('lets a plain user run the sweep over their own subscriptions only', async () => {
+    m.routeHistory.mockResolvedValue({ routes: [] });
+    m.locations.mockResolvedValue({ locations: [] });
+    m.subscriptions.mockResolvedValue({ subscriptions: [] });
+    m.alerts.mockResolvedValue({ alerts: [] });
+    m.runAlerts.mockResolvedValue({ checked: 1, alerts_created: 0 });
+    renderWithProviders(<SavedRoutesPage />, { user: testUser });
+    await userEvent.click(screen.getByRole('tab', { name: 'Alerts & subscriptions' }));
+    expect(screen.queryByRole('button', { name: 'Run alert job now' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Check my subscriptions now' }));
+    expect(await screen.findByText('Checked 1 subscriptions, sent 0 alerts.')).toBeInTheDocument();
   });
 });
 
@@ -187,10 +204,38 @@ describe('ReportsPage', () => {
 
   it('gives admins a moderation control', async () => {
     m.reports.mockResolvedValue({ reports: [makeReport()] });
-    m.moderate.mockResolvedValue({});
+    m.moderate.mockResolvedValue({ report: makeReport(), net_votes: -3, also_removed: [] });
     renderWithProviders(<ReportsPage />, { user: { ...testUser, role: 'admin' } });
     await userEvent.selectOptions(await screen.findByLabelText('Moderate report 1'), 'removed');
     expect(m.moderate).toHaveBeenCalledWith(1, 'removed');
+    expect(await screen.findByTestId('moderation-notice')).toHaveTextContent('net votes -3');
+  });
+
+  it('tells the admin which other reports the sweep removed', async () => {
+    m.reports.mockResolvedValue({ reports: [makeReport()] });
+    m.moderate.mockResolvedValue({
+      report: makeReport(),
+      net_votes: -4,
+      also_removed: [{ report_id: 7, reason: 'Spam', net_votes: -3 }, { report_id: 9, reason: 'Spam', net_votes: -2 }],
+    });
+    renderWithProviders(<ReportsPage />, { user: { ...testUser, role: 'admin' } });
+    await userEvent.selectOptions(await screen.findByLabelText('Moderate report 1'), 'removed');
+    const notice = await screen.findByTestId('moderation-notice');
+    expect(notice).toHaveTextContent('Also removed 2 other downvoted reports by Adhi');
+    expect(notice).toHaveTextContent('#7 (-3), #9 (-2)');
+  });
+
+  it('shows the status changes the trigger logged', async () => {
+    m.reports.mockResolvedValue({ reports: [makeReport()] });
+    m.reportHistory.mockResolvedValue({
+      history: [{ log_id: 2, old_status: 'active', new_status: 'removed', changed_by: 'Adhi', changed_at: '2026-12-05T10:00:00Z' }],
+    });
+    renderWithProviders(<ReportsPage />, { user: { ...testUser, role: 'admin' } });
+    await userEvent.click(await screen.findByLabelText('Moderation history for report 1'));
+    expect(m.reportHistory).toHaveBeenCalledWith(1);
+    const log = await screen.findByLabelText('Status changes for report 1');
+    expect(log).toHaveTextContent('active');
+    expect(log).toHaveTextContent('removed');
   });
 });
 

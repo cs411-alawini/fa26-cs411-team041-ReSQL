@@ -168,15 +168,18 @@ def test_alert_job_fires_on_report_spike_once(api, db):
     baseline = sub["subscription"]["baseline_score"]
     assert baseline == 0.0                                  # no wet/day history in that cell
 
-    assert api.call("POST", "/api/alerts/run", user).status_code == 403
-    first = api.call("POST", "/api/alerts/run", admin).get_json()
-    assert first["alerts_created"] == 0
+    # Anyone signed in can sweep their own subscriptions; only an admin can sweep everyone's.
+    own = api.call("POST", "/api/alerts/run", user)
+    assert own.status_code == 200 and own.get_json()["scope"] == "mine"
+    assert api.call("POST", "/api/alerts/run?scope=all", user).get_json()["scope"] == "mine"
+    first = api.call("POST", "/api/alerts/run?scope=all", admin).get_json()
+    assert first["scope"] == "all" and first["alerts_created"] == 0
 
     for i in range(3):                                      # three fresh reports in the same cell
         _report(api, reporter, lat=40.151 + i / 1000, lon=-88.311)
-    second = api.call("POST", "/api/alerts/run", admin).get_json()
+    second = api.call("POST", "/api/alerts/run?scope=all", admin).get_json()
     assert second["alerts_created"] == 1 and second["alerts"][0]["current"] > baseline + 10
-    third = api.call("POST", "/api/alerts/run", admin).get_json()
+    third = api.call("POST", "/api/alerts/run?scope=all", admin).get_json()
     assert third["alerts_created"] == 0                     # compared against the last alert, not the baseline
 
     alerts = api.call("GET", "/api/alerts", user).get_json()["alerts"]
@@ -184,5 +187,83 @@ def test_alert_job_fires_on_report_spike_once(api, db):
     assert scalar(db, "SELECT COUNT(*) FROM Alert") == 1
     # pausing a subscription stops the job from checking it
     api.call("PATCH", f"/api/subscriptions/{sub['subscription']['subscription_id']}", user, json={"is_active": False})
-    assert api.call("POST", "/api/alerts/run", admin).get_json()["checked"] == 0
+    assert api.call("POST", "/api/alerts/run?scope=all", admin).get_json()["checked"] == 0
     execute(db, "DELETE FROM Alert")
+
+
+# --- Advanced database programs: the SERIALIZABLE moderation transaction and the log trigger ---
+
+def _downvote(api, report_id, voters):
+    for v in voters:
+        assert api.call("POST", f"/api/reports/{report_id}/vote", v, json={"vote": -1}).status_code == 200
+
+
+def test_moderation_sweeps_the_author_s_other_downvoted_reports(api, db):
+    """Removing one spam report should take the author's other downvoted ones in that cell."""
+    admin = api.register("admin@example.com", admin=True)
+    spammer = api.register("spammer@example.com")
+    voters = [api.register(f"voter{i}@example.com") for i in range(3)]
+
+    # three reports by the same author in cell 401_-883, all voted down
+    spam = [_report(api, spammer, reason=f"spam {i}") for i in range(3)]
+    for r in spam:
+        _downvote(api, r["report_id"], voters)
+    # one the community likes, by the same author in the same cell: must survive
+    liked = _report(api, spammer, reason="real hazard")
+    assert api.call("POST", f"/api/reports/{liked['report_id']}/vote", voters[0],
+                    json={"vote": 1}).status_code == 200
+    # and one by somebody else, also downvoted: not this author's problem
+    other = _report(api, voters[0], reason="someone else's report")
+    _downvote(api, other["report_id"], [spammer, voters[1]])
+
+    body = api.call("PATCH", f"/api/reports/{spam[0]['report_id']}/moderate", admin,
+                    json={"status": "removed"}).get_json()
+    assert body["report"]["status"] == "removed"
+    assert body["net_votes"] == -3
+    swept = {r["report_id"] for r in body["also_removed"]}
+    assert swept == {spam[1]["report_id"], spam[2]["report_id"]}
+
+    def status(rid):
+        return scalar(db, "SELECT status FROM CrashReport WHERE report_id = %s", (rid,))
+
+    assert all(status(r["report_id"]) == "removed" for r in spam)
+    assert status(liked["report_id"]) == "active"      # upvoted, left alone
+    assert status(other["report_id"]) == "active"      # different author, left alone
+
+
+def test_moderation_to_active_does_not_sweep(api, db):
+    """Only a removal sweeps; re-activating a report must not touch anything else."""
+    admin = api.register("admin@example.com", admin=True)
+    author = api.register("author@example.com")
+    voters = [api.register(f"v{i}@example.com") for i in range(3)]
+    a, b = _report(api, author, reason="one"), _report(api, author, reason="two")
+    _downvote(api, b["report_id"], voters)
+
+    body = api.call("PATCH", f"/api/reports/{a['report_id']}/moderate", admin,
+                    json={"status": "resolved"}).get_json()
+    assert body["also_removed"] == []
+    assert scalar(db, "SELECT status FROM CrashReport WHERE report_id = %s", (b["report_id"],)) == "active"
+
+
+def test_status_trigger_logs_every_change(api, db):
+    """trg_crashreport_status_log writes one ModerationLog row per status change, and only then."""
+    admin = api.register("admin@example.com", admin=True)
+    author = api.register("author@example.com")
+    rid = _report(api, author)["report_id"]
+    assert scalar(db, "SELECT COUNT(*) FROM ModerationLog WHERE report_id = %s", (rid,)) == 0
+
+    api.call("PATCH", f"/api/reports/{rid}/moderate", admin, json={"status": "resolved"})
+    api.call("PATCH", f"/api/reports/{rid}/moderate", admin, json={"status": "active"})
+    # editing the text is not a status change, so it must not be logged
+    api.call("PUT", f"/api/reports/{rid}", author, json={"reason": "reworded", "status": "active"})
+    assert scalar(db, "SELECT COUNT(*) FROM ModerationLog WHERE report_id = %s", (rid,)) == 2
+
+    history = api.call("GET", f"/api/reports/{rid}/history", admin).get_json()["history"]
+    assert [(h["old_status"], h["new_status"]) for h in history] == [("resolved", "active"),
+                                                                     ("active", "resolved")]
+    assert all(h["changed_by"] is not None for h in history)   # the moderator is recorded
+    # the log is for admins only
+    assert api.call("GET", f"/api/reports/{rid}/history", author).status_code == 403
+    # and it goes away with the report
+    api.call("DELETE", f"/api/reports/{rid}", author)
+    assert scalar(db, "SELECT COUNT(*) FROM ModerationLog WHERE report_id = %s", (rid,)) == 0

@@ -83,7 +83,7 @@ Each crash is linked to a nearby weather station (within 50 km; 6.6 km on averag
 │   ├── tests/           #   pytest tests
 │   └── scripts/         #   smoke_test.py: checks the full database end to end
 │   └── scripts/         #   train_risk_model.py: trains the risk model, fills CellRiskML
-└── database/            # schema.sql, triggers.sql, views.sql, seed_lookups.sql,
+└── database/            # schema.sql, triggers.sql, procedures.sql, views.sql, seed_lookups.sql,
                          # demo_seed.sql (Illinois sample), loader/load_data.py (FARS + GHCN + CRSS loader)
 ```
 
@@ -115,6 +115,7 @@ You need Python 3.10+, Node.js 18+ (20+ for the browser tests) and a local MySQL
    mysql -u root -p -e "source C:/path/to/Cloud_SQL_Export.sql"
    mysql -u root resql < database/views.sql
    mysql -u root resql < database/triggers.sql
+   mysql -u root resql < database/procedures.sql
    ```
 5. Check the connection and start the API from `backend`, with the venv active:
    ```powershell

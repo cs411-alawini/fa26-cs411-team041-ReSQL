@@ -4,7 +4,7 @@ from __future__ import annotations
 from flask import Blueprint, g, jsonify, request
 
 from ..auth import admin_required, login_required, optional_auth
-from ..db import execute, query, query_one, transaction
+from ..db import execute, placeholders, query, query_one, transaction
 from ..errors import ApiError, not_found
 from ..geo import cell_for
 from ..validation import arg_int, as_text, bbox_args, json_body, latitude, longitude, one_of, require
@@ -176,12 +176,92 @@ def unvote(report_id: int):
     return jsonify({"report": _load(report_id)})
 
 
+# Advanced query 1: the report with its vote tally. Joining ReportVote multiplies the report
+# row, so the counts have to come from an aggregate over the join with GROUP BY.
+_MODERATE_TALLY_SQL = """
+SELECT cr.report_id, cr.user_id, cr.status, rc.cell_id,
+       COALESCE(SUM(v.vote), 0) AS net_votes,
+       COUNT(v.user_id)         AS vote_count
+FROM CrashReport cr
+LEFT JOIN ReportCell rc ON rc.report_id = cr.report_id
+LEFT JOIN ReportVote v  ON v.report_id = cr.report_id
+WHERE cr.report_id = %s
+GROUP BY cr.report_id, cr.user_id, cr.status, rc.cell_id
+"""
+
+# Advanced query 2: the same author's other active reports in the same cell that the community
+# has voted down. The vote total has to be a correlated subquery, not another join: joining
+# ReportVote again would multiply these rows and the <= test would be meaningless.
+_MODERATE_SWEEP_SQL = """
+SELECT cr.report_id, cr.reason,
+       (SELECT COALESCE(SUM(v.vote), 0) FROM ReportVote v WHERE v.report_id = cr.report_id) AS net_votes
+FROM CrashReport cr
+JOIN ReportCell rc ON rc.report_id = cr.report_id
+WHERE cr.user_id = %s
+  AND rc.cell_id = %s
+  AND cr.report_id <> %s
+  AND cr.status = 'active'
+  AND (SELECT COALESCE(SUM(v.vote), 0) FROM ReportVote v WHERE v.report_id = cr.report_id) <= %s
+"""
+
+#: A report this far below zero is treated as rejected by the community.
+DOWNVOTED_AT = -2
+
+
 @bp.patch("/reports/<int:report_id>/moderate")
 @admin_required
 def moderate(report_id: int):
+    """Set a report's status, and sweep up the author's other downvoted reports in that cell.
+
+    Spam arrives in batches: someone who files one bad report in a place has usually filed
+    several. Removing them one at a time lets an admin act on a tally that another admin is
+    changing underneath them, so the whole decision runs as one SERIALIZABLE transaction.
+    REPEATABLE READ would not be enough: the sweep decides what to remove by counting rows,
+    and under REPEATABLE READ a second admin can insert a vote or a report that the first
+    admin's snapshot never sees, so both could act on a tally that was never true. At
+    SERIALIZABLE, InnoDB takes range locks on the rows these reads cover, so the second admin
+    waits instead.
+    """
     _load(report_id)
     status = one_of(json_body().get("status"), "status", ("active", "resolved", "removed"))
-    with transaction():
+    admin_id = g.user["user_id"]
+    swept: list[dict] = []
+
+    with transaction(isolation="SERIALIZABLE"):
+        tally = query_one(_MODERATE_TALLY_SQL, (report_id,))
+        if tally is None:
+            raise not_found("report")
+
+        if status == "removed" and tally["cell_id"]:
+            swept = query(_MODERATE_SWEEP_SQL,
+                          (tally["user_id"], tally["cell_id"], report_id, DOWNVOTED_AT))
+            if swept:
+                ids = [r["report_id"] for r in swept]
+                execute(
+                    "UPDATE CrashReport SET status = 'removed', reviewed_by = %s, "
+                    f"reviewed_at = CURRENT_TIMESTAMP WHERE report_id IN ({placeholders(len(ids))})",
+                    (admin_id, *ids),
+                )
+
         execute("UPDATE CrashReport SET status = %s, reviewed_by = %s, reviewed_at = CURRENT_TIMESTAMP "
-                "WHERE report_id = %s", (status, g.user["user_id"], report_id))
-    return jsonify({"report": _load(report_id)})
+                "WHERE report_id = %s", (status, admin_id, report_id))
+
+    return jsonify({
+        "report": _load(report_id),
+        "net_votes": int(tally["net_votes"]),
+        "also_removed": [{"report_id": r["report_id"], "reason": r["reason"],
+                          "net_votes": int(r["net_votes"])} for r in swept],
+    })
+
+
+@bp.get("/reports/<int:report_id>/history")
+@admin_required
+def history(report_id: int):
+    """Every status change this report has been through, written by trg_crashreport_status_log."""
+    _load(report_id)
+    rows = query(
+        "SELECT m.log_id, m.old_status, m.new_status, m.changed_at, u.display_name AS changed_by "
+        "FROM ModerationLog m LEFT JOIN AppUser u ON u.user_id = m.changed_by "
+        "WHERE m.report_id = %s ORDER BY m.changed_at DESC, m.log_id DESC LIMIT 50",
+        (report_id,))
+    return jsonify({"history": rows})

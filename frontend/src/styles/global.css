@@ -57,6 +57,33 @@ h1, h2, h3 { margin: 0; }
 .hint { color: var(--text-soft); font-size: 0.82rem; margin: -2px 0 12px; }
 .error-text { color: var(--danger); margin: 8px 0 0; }
 .success-text { color: var(--success); margin: 8px 0 0; }
+/* What a moderation decision did, including the reports it swept up. */
+.notice-text {
+  color: var(--text);
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin: 8px 0 0;
+  font-size: 0.88rem;
+}
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  cursor: pointer;
+  text-decoration: underline;
+}
+/* An audit trail nested inside a card, e.g. a report's status-change log. */
+.sub-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--border);
+  display: grid;
+  gap: 3px;
+}
 
 /* ---------- header ---------- */
 .app { min-height: 100%; display: flex; flex-direction: column; }

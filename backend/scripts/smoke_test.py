@@ -64,6 +64,11 @@ EXPECTED = {
 VIEW = ("CellRiskCurrent", ["cell_id", "condition_id", "crash_count", "fatality_count", "recent_reports", "risk_score"])
 TRIGGERS = ["trg_crashreport_review_bi", "trg_crashreport_review_bu", "trg_person_vehicle_bi",
             "trg_person_vehicle_bu", "trg_routerequest_choice_bi", "trg_routerequest_choice_bu"]
+#: Triggers the app depends on rather than merely enforces a rule with: without this one the
+#: moderation history on the Reports page is empty, so it is a FAIL and not a WARN.
+REQUIRED_TRIGGERS = ["trg_crashreport_status_log"]
+#: The alert job is a single CALL, so a missing procedure breaks it outright.
+PROCEDURES = ["sp_run_subscription_alerts"]
 AUTO_INCREMENT = ["AppUser.user_id", "SavedLocation.location_id", "CrashReport.report_id", "RouteRequest.route_id",
                   "Subscription.subscription_id", "Alert.alert_id"]
 
@@ -145,7 +150,7 @@ def check_database(conn, rep: Report) -> dict:
         if table in have and col in have[table] and "auto_increment" not in have[table][col]:
             rep.fail(f"{ref} must be AUTO_INCREMENT; the app inserts rows without an id")
 
-    rep.section("3. View and triggers")
+    rep.section("3. View, triggers and procedures")
     # MySQL on a case-insensitive filesystem (macOS, lower_case_table_names=2) stores view
     # names in lowercase, so compare without case.
     views = {r["t"].lower() for r in q(conn, "SELECT table_name AS t FROM information_schema.views WHERE table_schema = DATABASE()")}
@@ -161,6 +166,20 @@ def check_database(conn, rep: Report) -> dict:
                                         "WHERE trigger_schema = DATABASE()")}
     for t in TRIGGERS:
         (rep.ok if t in triggers else rep.warn)(f"trigger {t} {'present' if t in triggers else 'missing (rule not enforced in the database)'}")
+    for t in REQUIRED_TRIGGERS:
+        if t in triggers:
+            rep.ok(f"trigger {t} present")
+        else:
+            rep.fail(f"trigger {t} is missing; report moderation history stays empty "
+                     f"(run database/triggers.sql)")
+    routines = {r["n"] for r in q(conn, "SELECT routine_name AS n FROM information_schema.routines "
+                                        "WHERE routine_schema = DATABASE() AND routine_type = 'PROCEDURE'")}
+    for name in PROCEDURES:
+        if name in routines:
+            rep.ok(f"procedure {name} present")
+        else:
+            rep.fail(f"procedure {name} is missing; the alert job calls it "
+                     f"(run database/procedures.sql)")
     if missing_tables:
         return {"usable": False}
 

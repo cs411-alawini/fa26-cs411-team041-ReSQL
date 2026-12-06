@@ -1,9 +1,9 @@
 """Risk subscriptions on saved locations, and the alerts they produce."""
 from __future__ import annotations
 
-from flask import Blueprint, g, jsonify
+from flask import Blueprint, g, jsonify, request
 
-from ..auth import admin_required, login_required
+from ..auth import login_required
 from ..db import execute, query, query_one, transaction
 from ..errors import ApiError, not_found
 from ..geo import cell_for
@@ -118,6 +118,13 @@ def list_alerts():
 
 
 @bp.post("/alerts/run")
-@admin_required
+@login_required
 def run_alerts():
-    return jsonify(run_alert_job())
+    """Run the alert sweep now (the sp_run_subscription_alerts stored procedure).
+
+    Anyone signed in can check their own subscriptions; an admin can sweep everyone's with
+    ?scope=all, which is what a scheduled run does.
+    """
+    everyone = g.user["role"] == "admin" and request.args.get("scope") == "all"
+    result = run_alert_job(None if everyone else g.user["user_id"])
+    return jsonify({**result, "scope": "all" if everyone else "mine"})

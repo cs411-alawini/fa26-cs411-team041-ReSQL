@@ -1,7 +1,8 @@
 // Fetch wrapper for the Flask API. Every backend error arrives as {"error": {"code", "message"}}.
 import type {
-  Alert, AnalyzeResponse, AuthResponse, CrashDetail, CrashSearchResponse, CrashStats, Lookups, Place,
-  Report, ResolvedConditions, RouteConditionsInput, RouteHistoryItem, SavedLocation, Subscription, User,
+  Alert, AnalyzeResponse, AuthResponse, CrashDetail, CrashSearchResponse, CrashStats, Lookups,
+  ModerateResult, ModerationEntry, Place, Report, ResolvedConditions, RouteConditionsInput,
+  RouteHistoryItem, SavedLocation, Subscription, User,
 } from './types';
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? '';
@@ -138,7 +139,9 @@ export const api = {
   vote: (id: number, vote: 1 | -1) => request<{ report: Report }>('POST', `/reports/${id}/vote`, { vote }),
   unvote: (id: number) => request<{ report: Report }>('DELETE', `/reports/${id}/vote`),
   moderate: (id: number, status: 'active' | 'resolved' | 'removed') =>
-    request<{ report: Report }>('PATCH', `/reports/${id}/moderate`, { status }),
+    request<ModerateResult>('PATCH', `/reports/${id}/moderate`, { status }),
+  reportHistory: (id: number) =>
+    request<{ history: ModerationEntry[] }>('GET', `/reports/${id}/history`),
 
   // subscriptions and alerts
   subscriptions: () => request<{ subscriptions: Subscription[] }>('GET', '/subscriptions'),
@@ -148,5 +151,7 @@ export const api = {
     request<{ subscription: Subscription }>('PATCH', `/subscriptions/${id}`, changes),
   deleteSubscription: (id: number) => request<void>('DELETE', `/subscriptions/${id}`),
   alerts: () => request<{ alerts: Alert[] }>('GET', '/alerts'),
-  runAlerts: () => request<{ checked: number; alerts_created: number }>('POST', '/alerts/run'),
+  runAlerts: (scope?: 'all') =>
+    request<{ checked: number; alerts_created: number; scope: 'all' | 'mine' }>(
+      'POST', '/alerts/run', undefined, scope ? { scope } : undefined),
 };

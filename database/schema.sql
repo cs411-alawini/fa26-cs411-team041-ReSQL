@@ -277,6 +277,26 @@ CREATE TABLE ReportCell (
     REFERENCES GridCell (cell_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Every status change a report goes through, written by trg_crashreport_status_log.
+-- Gives admins an audit trail: who changed what, and when.
+CREATE TABLE ModerationLog (
+  log_id      INT          NOT NULL AUTO_INCREMENT,
+  report_id   INT          NOT NULL,
+  old_status  VARCHAR(20)  NOT NULL,
+  new_status  VARCHAR(20)  NOT NULL,
+  changed_by  INT          NULL,          -- NULL when no moderator was recorded
+  changed_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (log_id),
+  CONSTRAINT fk_mlog_report FOREIGN KEY (report_id)
+    REFERENCES CrashReport (report_id) ON DELETE CASCADE,
+  CONSTRAINT fk_mlog_user FOREIGN KEY (changed_by)
+    REFERENCES AppUser (user_id) ON DELETE SET NULL,
+  CONSTRAINT chk_mlog_old CHECK (old_status IN ('active','resolved','removed')),
+  CONSTRAINT chk_mlog_new CHECK (new_status IN ('active','resolved','removed')),
+  CONSTRAINT chk_mlog_change CHECK (old_status <> new_status),
+  INDEX idx_mlog_report (report_id, changed_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE ReportVote (
   report_id  INT       NOT NULL,
   user_id    INT       NOT NULL,
