@@ -1,11 +1,11 @@
 # Project Video Script — Traffic Safety Risk Analyzer
 
 **Target length:** ~15 minutes. **Audience:** potential users and investors, *not* the teaching
-staff. The stage says explicitly: **no code, no infrastructure, no schema diagrams.** Nobody
+staff. The stage says it explicitly: **no code, no infrastructure, no schema diagrams.** Nobody
 pitching this product would show a `CREATE TABLE`.
 
-Four speakers, roughly 3–4 minutes each. Record in one screen-share with the browser full
-screen; dark mode reads better on video than light.
+The feature→SQL mapping is at the end. It is for the **TA demo**, where you are asked to discuss
+implementation — not for the video, where naming a stored procedure costs you.
 
 ---
 
@@ -19,217 +19,254 @@ like these, and almost nobody drives in snow: our data has 49,666 fatal crashes 
 and 553 in snow at night. Fewer people driving means fewer crashes expected, even though each
 mile is more dangerous. The model has no traffic-volume data, so it cannot divide by exposure.
 
-**So:** the score ranks *places against each other within one condition*. That is the thing the
-model was validated on and the thing the route recommender uses. It is not a way to compare
-conditions against each other.
+**So:** the score ranks *places against each other within one condition*. That is what the model
+was validated on and what the route recommender uses. It is not a way to compare conditions.
 
-Demo it the right way — **hold the condition fixed and compare two routes.** That is the
-product anyway.
+Demo it the right way — **hold the condition fixed and compare two routes.** That is the product
+anyway.
 
-If a TA asks "why is snow safer?", the answer is one sentence: *"That's exposure — the score is
-expected crashes, not crashes per mile, and we don't have traffic volume data. It's the first
-limitation in our model write-up."* Knowing this makes you look good. Being surprised by it on
-camera does not.
+If a TA asks "why is snow safer?": *"That's exposure — the score is expected crashes, not
+crashes per mile, and we have no traffic volume data. It's the first limitation in our model
+write-up."* Knowing this makes you look good. Being surprised by it on camera does not.
 
 ---
 
-## Pre-flight checklist (do this 30 minutes before recording)
+## Pre-flight checklist
 
-- [ ] MySQL running, Flask API running, Vite running. Load `http://localhost:5173` once and
-      click through every page so nothing is cold.
-- [ ] Browser zoom at 100%, window maximised, **bookmarks bar and any extensions hidden**.
-- [ ] Close the terminal, your editor, Slack, email. Nothing but the browser on screen.
-- [ ] Two accounts ready and **already signed in on two browser profiles** so you never type a
-      password on camera:
-      - a normal user with 2–3 saved locations and at least one subscription
-      - an admin
-- [ ] A spam batch seeded for the moderation demo: one author, three reports in the same area,
-      two of them downvoted to −2 by other accounts.
-- [ ] Decide your demo route and run it once. **Chicago downtown → O'Hare, Snow, Night** gives
-      fastest risk 13.65 vs safest 6.63 — risk roughly halves for two extra minutes. That
-      contrast is your best single moment; do not discover on camera that your route is boring.
-- [ ] Mute notifications. One Slack popup and you re-record.
+- [ ] MySQL, Flask API and Vite all running. Click through every page once so nothing is cold.
+- [ ] Browser maximised, zoom 100%, **bookmarks bar and extensions hidden**.
+- [ ] Terminal, editor, Slack, email all closed. Nothing but the browser on screen.
+- [ ] Two accounts **already signed in on two browser profiles**, so you never type a password
+      on camera: a normal user with 2–3 saved locations and a subscription, and an admin.
+- [ ] A spam batch seeded for moderation: one author, three reports in the same area, two of
+      them already downvoted to −2 by other accounts.
+- [ ] Demo route run once already. **Chicago downtown → O'Hare, Snow, Night** gives fastest
+      13.65 against safest 6.63 — risk roughly halves for two extra minutes. Do not discover on
+      camera that your route is boring.
+- [ ] Notifications muted.
 
 ---
 
-## 0:00 – 1:30 · The problem — *Praveen*
+## Features that must be covered
 
-Do not open the app yet. Talk over a map or a title card.
+Tick every row. The timings add to about 14 minutes, leaving slack.
+
+| # | Feature | Where | Time |
+|---|---|---|---|
+| 1 | The problem, stated with numbers | title card or map | 1:30 |
+| 2 | The data: crashes joined to weather, three years, nationwide | Search page, one crash detail open | 1:30 |
+| 3 | **Safest-route recommender** (the creative component) | Route Analyzer | 2:30 |
+| 4 | Conditions: time of day, weather, season | Route Analyzer | — folded into 3 |
+| 5 | Risk factors breakdown: weather, time, road type, speeding | Route Analyzer → Risk Summary | 1:00 |
+| 6 | Risk over time charts: by month, by hour | Route Analyzer | 0:45 |
+| 7 | **Keyword search** across reports, places and conditions | Search page | 1:15 |
+| 8 | Search result → filter handoff (click a place, it filters) | Search page | 0:30 |
+| 9 | Crash browsing with filters + statistics breakdowns | Search page | 1:00 |
+| 10 | **Create** a community report (C of CRUD) | Reports | 0:45 |
+| 11 | **Update / delete** your own report (U and D) | Reports | 0:20 |
+| 12 | Voting: confirm / flag, and what it does to risk | Reports, second profile | 0:45 |
+| 13 | **Admin moderation + batch sweep** | Reports, admin profile | 0:45 |
+| 14 | **Moderation history** (who changed what, when) | Reports → History | 0:20 |
+| 15 | Saved locations | Saved → Saved locations | 0:20 |
+| 16 | **Subscriptions and alerts** | Saved → Alerts & subscriptions | 0:45 |
+| 17 | Route history (past searches saved) | Saved → Route history | 0:15 |
+| 18 | Limitations, honestly | talking | 1:00 |
+| 19 | Close | talking | 0:30 |
+
+Rows in **bold** are the ones a missing row costs you marks for: the creative component,
+keyword search, full CRUD on a non-user table, and each advanced database program.
+
+---
+
+## The script
+
+### 1 · The problem — 0:00
+
+App not open yet. Talk over a map or a title card.
 
 > Around 40,000 people die on US roads every year. Most of those crashes are not random. An
 > on-ramp gets dangerous when it snows. A rural highway gets dangerous after dark. An
 > intersection gets dangerous in heavy rain.
 >
-> And here is the thing: all of that is already written down. The federal government publishes
-> every fatal crash — where it happened, when, what the weather was, what kind of road. NOAA
-> publishes what the weather was doing that day at twenty thousand stations.
+> And all of it is already written down. The federal government publishes every fatal crash —
+> where, when, what the weather was, what kind of road. NOAA publishes what the weather was
+> doing that day at twenty thousand stations.
 >
-> But they are two separate datasets that nobody joins. So when you open a maps app, it will
-> route you by travel time and it will never tell you that the two minutes you saved go
-> through the worst stretch of road in the county on a night like tonight.
+> They are two separate datasets, and nobody joins them. So your maps app routes you by travel
+> time, and never tells you that the two minutes you saved go through the worst stretch of road
+> in the county on a night like tonight.
 >
-> That is what we built. Traffic Safety Risk Analyzer.
+> That is what we built.
 
-**Tone:** calm, specific, no adjectives. The numbers do the work.
+### 2 · What it knows — 1:30
 
----
+Open the **Search** page with a state loaded, so crash dots are on the map behind you.
 
-## 1:30 – 3:00 · What it knows — *Praveen*
+> Every fatal crash in the United States for 2022, 2023 and 2024 — a hundred and thirteen
+> thousand of them — joined to the nearest weather station's reading for that exact day. Twelve
+> million weather readings, twenty-one thousand stations. Ninety-nine point nine percent of
+> crashes have the weather attached.
 
-Now open the app on the **Search** page with a state loaded, so there are dots on a map behind
-you while you talk.
+Click one crash dot; the detail panel opens.
 
-> We joined every fatal crash in the United States for 2022, 2023 and 2024 — a hundred and
-> thirteen thousand of them — to the nearest weather station's reading for that exact day.
-> Twelve million weather readings, twenty-one thousand stations. Ninety-nine point nine percent
-> of crashes have the weather attached.
->
-> Then we cut the country into a grid and asked, for each square and each kind of condition —
-> rain at night, snow in daylight, clear and dry — how dangerous is this place, really?
+> Every one of these is real. The date, the weather the police recorded, what the nearest
+> station measured that day, the road type, how many vehicles.
 
-Click one crash dot. The detail panel opens.
+Say "crash records" and "weather readings". Not "FARS", "GHCN", "join".
 
-> Every single one of these is a real crash. Here is the date, the weather the police recorded,
-> what the nearest station measured that day, the road type, how many vehicles.
+### 3 · Safest route — 3:00 *(creative component — the longest section)*
 
-**Do not say** "FARS", "GHCN", "schema", "join". Say "crash records" and "weather readings".
+Go to **Route Analyzer**. Enter start and destination. Set Time of Day → Night, Weather → Snow.
 
----
+> It is snowing and I am driving from downtown Chicago to O'Hare tonight.
 
-## 3:00 – 7:30 · The core product: safest route — *Saravanan*
+Click Analyze route. Let the map draw. **Pause two seconds in silence** so the viewer sees two
+different lines.
 
-This is the longest section because it is the product. Go to **Route Analyzer** (the home page).
-
-**3:00 — set it up.** Type the start and destination. Set Time of Day → Night, Weather → Snow.
-
-> Let us say it is snowing and I am driving from downtown Chicago to O'Hare tonight.
-
-**3:40 — analyze.** Click Analyze route. Let the map draw. **Pause. Say nothing for two
-seconds** and let the viewer see two different lines.
-
-> Two ways to get there. Your maps app would give you the top one — thirty-six kilometres,
+> Two ways to get there. Your maps app gives you the top one — thirty-six kilometres,
 > fifty-eight minutes, the fastest.
 >
-> The second one is eight kilometres longer and gets you there two minutes later. And it has
-> about half the risk.
+> The second is eight kilometres longer and gets you there two minutes later. It has about half
+> the risk.
 >
 > Two minutes. That is the whole pitch.
 
-**4:30 — open the risk summary.** Walk the Risk Factors panel.
+### 5 · Why — 5:30
 
-> This is not a vague safety rating. We can tell you *why*. Here is how many crashes happened
-> along this route in these conditions, how many at this time of day, what kind of road it is,
-> how many involved speeding.
+Walk the Risk Factors panel.
 
-**5:30 — the charts.** Show Risk over time: by month and by hour.
+> This is not a vague safety rating; we can tell you why. Crashes along this route in these
+> conditions. Crashes at this time of day. The road type. How many involved speeding.
 
-> And here is when this route goes bad. Not in the abstract — on this route, by month and by
-> hour of the day.
+### 6 · When — 6:30
 
-**6:30 — the honest part.** Change Time of Day to Afternoon and re-analyze, keeping the weather
-fixed. Point at the two routes still ranking differently.
+Show Risk over time, both tabs.
 
-> Change the time and the picture changes. The ranking of the two routes is what we are
-> confident about: when we tested the model on a year it had never seen, three quarters of that
-> year's fatal crashes fell inside the ten percent of places we had ranked most dangerous.
+> And when this route goes bad. Not in the abstract — this route, by month and by hour.
 
-**Do not** say "gradient boosting", "Poisson", "Spearman". Say "we tested it on a year it had
-never seen" and give the one number.
+Then, keeping the weather fixed, change Time of Day to Afternoon and re-analyze.
 
----
+> Change the time and the picture changes. What we are confident about is the ranking: tested on
+> a year the model had never seen, three quarters of that year's fatal crashes fell inside the
+> ten percent of places we ranked most dangerous.
 
-## 7:30 – 10:00 · Finding things — *Adithyaa*
+Do not say "gradient boosting", "Poisson", "Spearman".
 
-Go to **Search crashes**.
+### 7 · Keyword search — 7:30
 
-**7:30 — keyword search.** Type `rain` into the Keyword box and press Go.
+Go to **Search crashes**. Type `rain` in the Keyword box, press Go.
 
-> One box. It searches everything we have text for.
+> One box, searching everything we hold text for.
 >
-> It found counties — Lorain, Grainger, Audrain. It found the weather conditions themselves —
-> plain rain, and freezing rain, which are very different things. And it found what people in
-> the app have actually written about rain, with how many reports said the same thing.
+> Counties — Lorain, Grainger, Audrain. The weather conditions themselves — plain rain, and
+> freezing rain, which are very different things. And what people in the app have written about
+> rain, with how many reports said the same thing.
 
-Click **Lorain, Ohio**.
+### 8 · Search is a way in — 8:45
 
-> And a search result is not a dead end. Click a place and it becomes a filter.
+Click **Lorain, Ohio**, then Search.
 
-Hit Search. Show the result: 65 fatal crashes, 68 people killed.
+> A result is not a dead end. Click a place and it becomes a filter. Sixty-five fatal crashes,
+> sixty-eight people killed.
 
-**8:45 — the filters.** Narrow by weather, time of day, road type, season.
+### 9 · Browsing and patterns — 9:15
 
-> From here you can ask anything. Crashes on minor arterials, in the dark, in winter.
+Narrow by weather, time of day, road type, season. Show the breakdown charts.
 
-**9:15 — who this is for.** Show the breakdown charts.
+> From here, anything. Crashes on minor arterials, in the dark, in winter.
+>
+> This is the part a city planner or an insurer cares about — not one route, the pattern. Which
+> months, which hours, which roads in their county.
 
-> This is the part a city planner or an insurer cares about. Not one route — the pattern. Which
-> months, which hours, which kinds of road in their county.
+### 10–12 · Community reports — 10:15
 
----
+**Reports**, as a normal user. Click the map, type a reason, submit.
 
-## 10:00 – 13:00 · The community layer — *Vinay*
+> The crash data is official and a year behind. Tonight's black ice is not in it. So users
+> report what they see, and a report raises the risk of that area for thirty days.
 
-Go to **Reports**, signed in as a normal user.
+Edit the reason, then mark one resolved.
 
-**10:00 — report something.** Click the map, type a reason, submit.
+> You can correct or close your own reports.
 
-> The crash data is official, and it is a year behind. Tonight's black ice is not in it. So
-> users can report what they see, and a report raises the risk of that area for thirty days.
+Switch to the other profile; confirm or flag someone else's report.
 
-**10:45 — voting.** Switch to the other signed-in profile, confirm or flag someone's report.
+> Which raises the obvious question: what stops someone making things up? Other users vote. A
+> report flagged more than it is confirmed stops counting toward risk.
 
-> Which immediately raises the question: what stops someone making things up? Other users vote.
-> A report that gets flagged more than it gets confirmed stops counting toward risk.
+### 13–14 · Moderation — 11:45
 
-**11:30 — moderation (switch to the admin profile).** Set a spam report to Removed.
+Switch to the admin profile. Set a spam report to Removed.
 
 > And we have admins. Watch this.
 
 Point at the banner.
 
-> I removed one report, and it removed two more — the same person's other reports in that same
-> area that the community had already voted down. Spam arrives in batches, so moderation works
-> in batches.
+> One removal took three reports. The same person's other reports in that area that the
+> community had already voted down. Spam arrives in batches, so moderation works in batches.
 
-Click **History** on the report.
+Click **History**.
 
-> And every change is on the record. Who changed it, from what, to what, when.
+> And every change is on the record. Who, from what, to what, when.
 
-**12:15 — saved locations and alerts.** Go to Saved → Alerts & subscriptions.
+### 15–17 · Saved places and alerts — 12:45
 
-> Last piece. Save the places you actually go — home, work, your kid's school. Subscribe, set a
-> threshold, and when the risk at one of them moves by more than that, you hear about it.
+**Saved → Saved locations**, then **Alerts & subscriptions**.
 
-Click **Check my subscriptions now** and show an alert appearing.
+> Save the places you actually go — home, work, your kid's school. Subscribe, set a threshold,
+> and when risk at one of them moves by more than that, you hear about it.
 
----
+Click **Check my subscriptions now**; an alert appears. Then show **Route history**.
 
-## 13:00 – 14:30 · Where this goes — *all four, or one closer*
+> And every route you have analyzed is kept, so you are not retyping the same drive.
 
-Be honest here. It plays better than overselling and it is what the report says.
+### 18 · Limitations — 13:30
+
+Be honest. It plays better than overselling, and it is what the report says.
 
 > Two things we would build next.
 >
-> Right now we score an area about eleven kilometres across. That is enough to say "this part of
-> your drive is the dangerous part". It is not enough to say "this ramp". Scoring individual
-> roads instead of squares is the single biggest improvement available to us.
+> We score an area about eleven kilometres across. Enough to say "this part of your drive is the
+> dangerous part". Not enough to say "this ramp". Scoring roads instead of squares is the single
+> biggest improvement available to us.
 >
 > And we score fatal crashes, because that is what is published with exact coordinates. A road
-> that injures people every week and has never killed anyone looks safe to us. Getting
-> all-severity data in is the other half.
+> that injures someone every week and has never killed anyone looks safe to us.
 
----
+### 19 · Close — 14:30
 
-## 14:30 – 15:00 · Close
-
-> Every piece of this was already public. The crashes, the weather, all of it. It just lived in
-> different places and nobody put it together.
+> Every piece of this was already public. It just lived in different places and nobody put it
+> together.
 >
 > We put it together, and now it can tell you which two minutes are worth it.
 
 ---
 
-## Things that will cost you marks
+## Which features use the advanced SQL
+
+**For the TA demo, not the video.** When you are asked to point at each advanced program, click
+the UI control in the middle column and name what runs behind it.
+
+| Advanced program | Click this in the app | SQL concepts it uses |
+|---|---|---|
+| **Stored procedure** `sp_run_subscription_alerts` | Saved → Alerts & subscriptions → **Check my subscriptions now** (your own) or **Run alert job now** (admin, everyone) | Cursor over a join of `Subscription` and `SavedLocation` with a correlated `ORDER BY … LIMIT 1` subquery for each subscription's last alert; a second query aggregating `COUNT(*)` over a join of `ReportCell` and `CrashReport` with a correlated subquery in its `WHERE`; `LOOP`/`LEAVE`/`IF` control structures; `OUT` parameters |
+| **Transaction** (SERIALIZABLE) | Reports → as admin, set a report's status to **Removed** | Two advanced queries: a vote tally joining three relations with `GROUP BY` aggregation, and a sweep joining `CrashReport` to `ReportCell` with a correlated subquery in both the `SELECT` and the `WHERE`. Isolation set per transaction with `SET TRANSACTION ISOLATION LEVEL SERIALIZABLE`, because the sweep decides what to remove by counting rows and a concurrent vote is a phantom |
+| **Trigger** `trg_crashreport_status_log` | Reports → **History** on any report whose status has changed | Event `AFTER UPDATE ON CrashReport`, condition `IF NEW.status <> OLD.status`, action `INSERT` into `ModerationLog`. Fires on every path: the moderation endpoint, the sweep inside it, an author resolving their own report, hand-written SQL |
+| **Constraints** | any invalid input — try a bad latitude, or deleting a user with reports | 29 foreign keys, 30 `CHECK` constraints (coordinate ranges, enumerated status and role, score bounds, `YEAR(crash_date) = data_year`, `old_status <> new_status`), and six Stage 2 triggers for rules a foreign key cannot express: a reviewer must be an admin, a chosen route option must have been offered, a person's vehicle must exist in the same crash |
+| **Keyword search** | Search → **Keyword** box → Go | Three statements. Reports: a CTE whose `SELECT` carries a `FULLTEXT MATCH … AGAINST … IN BOOLEAN MODE` relevance score, two window functions (`COUNT` and `ROW_NUMBER`) over one partition, then an outer aggregate over a join with `GROUP BY`. Places: aggregation over a three-table join `County`→`CrashSite`→`Crash`. Conditions: **`UNION ALL`** — the SET operator — over two grouped queries |
+| **`CellRiskCurrent` view** (Stage 2 risk score, still selectable with `RISK_MODEL=stage2_view`) | Route Analyzer → analyze any route | Two `CROSS JOIN`s against scalar aggregates, `LEFT JOIN`s to `CellRiskScore` and to a `GROUP BY` subquery over recent reports, with a correlated subquery summing votes inside it |
+| **Crash statistics** | Search → Search, then the breakdown charts | Four- and five-table joins (`Crash`, `CrashSite`, `WeatherCondition`, `LightCondition`, `RoadClass`, plus `DailyWeather` and `Vehicle`) with `GROUP BY` aggregation per breakdown |
+
+The rubric asks advanced queries to use at least two of: joining multiple relations, SET
+operators, `GROUP BY` aggregation, and subqueries that cannot easily be replaced by a join.
+Every row above uses at least two; the keyword search uses all four across its three statements.
+
+Full code and reasoning: [`advanced_database_programs.md`](advanced_database_programs.md) and
+[`keyword_search.md`](keyword_search.md).
+
+---
+
+## Things that will cost you marks in the video
 
 | Don't | Do |
 |---|---|
@@ -243,7 +280,7 @@ Be honest here. It plays better than overselling and it is what the report says.
 ## Recording notes
 
 - Record at 1920×1080. Zoom the browser to 110% if text looks small in playback.
-- One take per section is fine — cut them together. Do not try to nail fifteen minutes live.
-- Have the route already analyzed once before you record that section; a cold OSRM call can
-  take a few seconds and dead air is worse than a re-run.
+- One take per section — cut them together. Do not try to nail fifteen minutes live.
+- Analyze the demo route once before recording that section; a cold routing call can take a few
+  seconds and dead air is worse than a re-run.
 - If something errors on camera, keep talking and move on. Do not debug on video.
