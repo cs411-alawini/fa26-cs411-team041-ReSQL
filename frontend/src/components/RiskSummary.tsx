@@ -58,6 +58,12 @@ export default function RiskSummary({ result, route, units, originLabel, destina
             <Info size={12} aria-hidden /> Placeholder model
           </span>
         )}
+        {result && !result.risk_model.placeholder && result.risk_model.name === 'ml' && (
+          <span className="badge badge-info"
+                title={`${result.risk_model.label ?? 'ML model'}${result.risk_model.version ? `, trained ${result.risk_model.version}` : ''}: expected fatal crashes per day, from 2022-2024 crashes and weather-station data.`}>
+            <Info size={12} aria-hidden /> ML model
+          </span>
+        )}
       </div>
 
       <div className="conditions-box">

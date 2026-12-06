@@ -117,7 +117,20 @@ The tests run the API with the Python in `backend/.venv` from section 1 (set `E2
 
 ## 4. Local database (optional)
 
-To run everything without Cloud SQL, create a local MySQL 8 database, point `backend/.env` at it, then:
+### A local copy of the Cloud SQL data
+
+With MySQL Server running on your computer (installed with MySQL Workbench through the MySQL Installer), load a Cloud SQL export into it. From `backend`, with the virtual environment active:
+
+```powershell
+python scripts\load_export.py "C:\path\to\Cloud_SQL_Export_....sql.gz"            # asks for your local root password
+python scripts\load_export.py "C:\path\to\export.sql.gz" --database resql --replace # reload over an older copy
+```
+
+It reads the `.sql.gz` directly, loads it into a local database called `resql` (change with `--database`), removes the view owner that only exists on Cloud SQL, and adds the six triggers that Cloud SQL exports leave out. The full export takes a few minutes. It only works against a MySQL server on this computer and refuses Cloud SQL, even through the Auth Proxy. Then set `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_USER=root`, your local password and `DB_NAME=resql` in `backend/.env`; the proxy is not needed.
+
+### An empty schema or the demo data
+
+To start from the schema files instead, create a local MySQL 8 database, point `backend/.env` at it, then:
 
 ```powershell
 cd backend
@@ -129,11 +142,14 @@ python database/loader/load_data.py --fars-dir <FARS2024NationalCSV folder> --gh
 
 The loader reads the same `DB_*` environment variables as the backend. `--states 17` loads Illinois only.
 
-`--demo` is the quick way to try the app: 1,085 Illinois crashes with their sites, vehicles, people, nearby stations and weather readings, taken unchanged from the full load. `init-db --drop` empties the database first. Both refuse to run against a non-local host.
+`--demo` is the quick way to try the app: 1,085 Illinois crashes with their sites, vehicles, people, nearby stations and weather readings, taken unchanged from the full load. `init-db --drop` empties the database first. Both refuse to run against a non-local host, and against Cloud SQL even through the Auth Proxy.
 
 ## Notes
 
-- **Risk score:** every score goes through `backend/app/risk/`. Today it reads the Stage 2 `CellRiskCurrent` view and is labelled "Placeholder model" in the UI. To switch to the ML model, implement `backend/app/risk/ml.py` and set `RISK_MODEL=ml`.
+- **Risk score:** every score goes through `backend/app/risk/`.
+  - **The ML model:** with `RISK_MODEL=auto` (the default), the backend uses the ML model in `backend/app/risk/model/`, labelled "ML model" in the UI. That needs LightGBM, so rerun `pip install -r requirements.txt` after pulling.
+  - **The fallback:** if the model files or LightGBM are missing, it falls back to the Stage 2 `CellRiskCurrent` view ("Placeholder model") and logs a warning. `RISK_MODEL=ml` or `RISK_MODEL=stage2_view` picks one explicitly.
+  - **Retraining:** rerun `ml/risk_model.ipynb` (see `ml/README.md`).
 - **External services:** routes come from OSRM (public demo server by default), place search from OpenStreetMap Nominatim, and current weather from Open-Meteo. If one is unreachable the app falls back to an offline version (straight-line routes, a short city list, "clear" weather). Set `ROUTING_PROVIDER`, `GEOCODER` or `WEATHER_PROVIDER` to `offline` to force it.
-- **Map tiles:** CARTO (map) and Esri (satellite), with attribution, as in the mockup.
+- **Map tiles:** Esri street and gray maps and Esri satellite imagery, which need no key; CARTO's styles with a free `VITE_CARTO_KEY` (section 2).
 - **Loader finding:** 423 FARS 2024 person rows refer to vehicles that are not in `vehicle.csv`. The Person trigger would reject them, so the loader skips them and reports the count.

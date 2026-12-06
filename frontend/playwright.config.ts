@@ -32,6 +32,8 @@ export const backendEnv = {
   ROUTING_PROVIDER: 'offline',
   GEOCODER: 'offline',
   WEATHER_PROVIDER: 'offline',
+  // The trained model in backend/app/risk/model/ (ml/risk_model.ipynb); stage2_view is the placeholder.
+  RISK_MODEL: process.env.E2E_RISK_MODEL ?? 'ml',
   CORS_ORIGINS: `http://127.0.0.1:${WEB_PORT}`,
 };
 

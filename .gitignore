@@ -23,3 +23,7 @@ ghcnd_*.csv*
 
 .DS_Store
 Thumbs.db
+
+# ML: the optional flat training table is large (~2M rows); regenerate it with EXPORT_TRAINING_TABLE=1
+ml/dataset/training_rows.csv.gz
+.ipynb_checkpoints/

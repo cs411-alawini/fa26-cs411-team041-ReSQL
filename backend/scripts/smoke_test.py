@@ -144,17 +144,21 @@ def check_database(conn, rep: Report) -> dict:
             rep.fail(f"{ref} must be AUTO_INCREMENT; the app inserts rows without an id")
 
     rep.section("3. View and triggers")
-    views = {r["t"] for r in q(conn, "SELECT table_name AS t FROM information_schema.views WHERE table_schema = DATABASE()")}
-    if VIEW[0] not in views:
-        rep.fail(f"view {VIEW[0]} is missing; risk scores and route analysis need it (database/views.sql)")
+    # MySQL on Windows (lower_case_table_names 1 or 2) may store the view's name in lower case.
+    views = {r["t"].lower(): r["t"] for r in q(conn, "SELECT table_name AS t FROM information_schema.views "
+                                                    "WHERE table_schema = DATABASE()")}
+    view = views.get(VIEW[0].lower())
+    if view is None:
+        rep.fail(f"view {VIEW[0]} is missing; the placeholder model needs it (run database/views.sql)")
     else:
         try:
-            q(conn, f"SELECT {', '.join(VIEW[1])} FROM {VIEW[0]} LIMIT 1")
-            rep.ok(f"view {VIEW[0]} answers queries")
+            q(conn, f"SELECT {', '.join(VIEW[1])} FROM `{view}` LIMIT 1")
+            note = "" if view == VIEW[0] else f" (stored as {view}; this server ignores letter case)"
+            rep.ok(f"view {VIEW[0]} answers queries{note}")
         except pymysql.MySQLError as exc:
             rep.fail(f"view {VIEW[0]} fails: {exc}")
-    triggers = {r["t"] for r in q(conn, "SELECT trigger_name AS t FROM information_schema.triggers "
-                                        "WHERE trigger_schema = DATABASE()")}
+    triggers = {r["t"].lower() for r in q(conn, "SELECT trigger_name AS t FROM information_schema.triggers "
+                                                "WHERE trigger_schema = DATABASE()")}
     for t in TRIGGERS:
         (rep.ok if t in triggers else rep.warn)(f"trigger {t} {'present' if t in triggers else 'missing (rule not enforced in the database)'}")
     if missing_tables:

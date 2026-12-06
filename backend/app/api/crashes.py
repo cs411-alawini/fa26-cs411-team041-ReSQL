@@ -128,4 +128,4 @@ def cell_detail(cell_id: str):
     stats = breakdown(CrashFilter(cell_ids=[cell_id]))
     return jsonify({"cell_id": cell_id, "bounds": [min_lat, min_lon, max_lat, max_lon],
                     "by_condition": by_condition, "recent_reports": reports, "stats": stats,
-                    "risk_model": {"name": model.name, "placeholder": model.is_placeholder}})
+                    "risk_model": model.info()})

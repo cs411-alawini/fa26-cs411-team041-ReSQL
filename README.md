@@ -31,7 +31,10 @@ Federal crash databases record where crashes happen and how severe they are, but
 
 ### Current status
 
-- The **risk score is a placeholder**, computed by the `CellRiskCurrent` view from the Stage 2 design. Each 0.1° grid cell (about 11 km) gets a 0–100 score for each of 8 weather × light conditions. The score is built from the cell's fatal crashes per year under that condition, weighted by how severe crashes under that condition are nationally (CRSS), plus community reports from the last 30 days. A route's score is the distance-weighted average of the cells it crosses. A machine-learning model will replace it later; the backend is ready for it (`RISK_MODEL=ml`, `backend/app/risk/ml.py`).
+- The **risk score comes from a machine-learning model**: LightGBM, trained in [`ml/risk_model.ipynb`](ml/risk_model.ipynb) on 2022–2024 fatal crashes joined to daily weather-station readings.
+  - **What it predicts:** for each 0.1° grid cell (about 11 km), the expected number of fatal crashes per day, in daylight or dark, on dry, wet or snow/ice days. The app maps that rate to 0–100 for each of 8 weather × light conditions and adds community reports from the last 30 days. A route's score is the distance-weighted average of the cells it crosses.
+  - **How well it works:** on 2024 data it never saw, it beats the baselines and the Stage 2 placeholder ([`ml/README.md`](ml/README.md)).
+  - **The placeholder:** the Stage 2 `CellRiskCurrent` view is still there; set `RISK_MODEL=stage2_view` to use it.
 - Not built yet: the side-by-side comparison of several locations (proposal 6.1) and drive-mode assistance.
 
 ## Tech Stack
@@ -41,6 +44,7 @@ Federal crash databases record where crashes happen and how severe they are, but
 - **Database:** MySQL 8 on Google Cloud SQL. The schema in `database/` has 23 tables in 3NF, CHECK constraints, foreign keys with delete rules, 6 triggers and the `CellRiskCurrent` view
 - **Other tools/libraries:**
   - Data loading (`database/loader/load_data.py`): pandas, NumPy, scikit-learn (BallTree nearest-station search)
+  - Risk model (`ml/`): LightGBM (Poisson gradient-boosted trees), scikit-learn, pandas, Matplotlib, Jupyter
   - Outside services: OSRM (routing), Nominatim (place search), Open-Meteo (current weather), Esri and CARTO map tiles. The app falls back to built-in offline versions of the first three when they don't answer.
   - Testing: pytest, Vitest with Testing Library, and Playwright for end-to-end tests
   - Cloud SQL Auth Proxy for local development
@@ -81,9 +85,12 @@ Each crash is linked to a nearby weather station (within 50 km; 6.6 km on averag
 ├── backend/             # Flask API
 │   ├── app/             #   API routes (api/), risk models (risk/), routing/geocoding/weather services, jobs
 │   ├── tests/           #   pytest tests
-│   └── scripts/         #   smoke_test.py: checks a real database, such as Cloud SQL
-└── database/            # schema.sql, triggers.sql, views.sql, seed_lookups.sql,
-                         # demo_seed.sql (Illinois sample), loader/load_data.py (FARS + GHCN + CRSS loader)
+│   └── scripts/         #   smoke_test.py (checks a real database, such as Cloud SQL),
+│                        #   load_export.py (loads a Cloud SQL export into a local MySQL)
+├── database/            # schema.sql, triggers.sql, views.sql, seed_lookups.sql,
+│                        # demo_seed.sql (Illinois sample), loader/load_data.py (FARS + GHCN + CRSS loader)
+└── ml/                  # risk_model.ipynb (dataset, training, evaluation, export), dataset/, model card
+                         # the trained model is exported to backend/app/risk/model/
 ```
 
 ## Setup Instructions
@@ -123,14 +130,14 @@ You need Python 3.10+, Node.js 18+ (20+ for the browser tests) and access to the
    npm run dev                        # open http://localhost:5173
    ```
 
-To try the app without Cloud SQL, use a local MySQL and load the Illinois sample with `flask --app wsgi init-db --demo` (see SETUP.md, section 4).
+To run without Cloud SQL, load a Cloud SQL export into a local MySQL with `python scripts\load_export.py <export.sql.gz>`, or load the Illinois sample with `flask --app wsgi init-db --demo` (see SETUP.md, section 4).
 
 ## Tests
 
 | Suite | Command | Count |
 |---|---|---|
-| Backend (pytest, against a local MySQL test database) | `cd backend; pytest` | 99 tests |
-| Frontend unit tests (Vitest) | `cd frontend; npm test` | 44 tests |
+| Backend (pytest, against a local MySQL test database) | `cd backend; pytest` | 117 tests |
+| Frontend unit tests (Vitest) | `cd frontend; npm test` | 45 tests |
 | End-to-end (Playwright: real API, web app and a local MySQL) | `cd frontend; npm run test:e2e` | 16 tests, plus 3 more on a copy of real data |
 | Smoke test against a real database | `cd backend; python scripts\smoke_test.py [--write]` | schema, data and every API endpoint |
 
@@ -142,3 +149,4 @@ The tests never touch Cloud SQL; they use local databases (see SETUP.md, section
 - Stage 2 database design: [`doc/stage2_database_design-p2.md`](doc/stage2_database_design-p2.md)
 - ER diagram: [`doc/er_diagram.mmd`](doc/er_diagram.mmd)
 - UI mockup: [`images/ui-mockup.png`](images/ui-mockup.png)
+- Risk model, results and dataset: [`ml/README.md`](ml/README.md) and [`ml/risk_model.ipynb`](ml/risk_model.ipynb)

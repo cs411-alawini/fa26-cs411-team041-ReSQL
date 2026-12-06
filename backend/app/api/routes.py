@@ -86,7 +86,7 @@ def analyze():
         "route_id": route_id,
         "provider": provider,
         "provider_fallback": fell_back,
-        "risk_model": {"name": model.name, "placeholder": model.is_placeholder},
+        "risk_model": model.info(),
         "safety_weight": safety_weight,
         "conditions": cond,
         "routes": routes,

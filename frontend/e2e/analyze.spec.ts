@@ -19,7 +19,7 @@ test.describe('route analyzer', () => {
     }
     await expect(page.getByTestId('option-balanced')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('img', { name: /Risk score \d+ out of 100/ })).toBeVisible();
-    await expect(page.getByText('Placeholder model')).toBeVisible();
+    await expect(page.getByText(process.env.E2E_RISK_MODEL === 'stage2_view' ? 'Placeholder model' : 'ML model')).toBeVisible();
     await expect(page.getByTestId('risk-level')).toHaveText(/(Low|Moderate|High|Very High) risk/);
     await expect(page.getByTestId('route-distance')).toHaveText(/\d+ mi/);
     await expect(page.getByTestId('route-duration')).toHaveText(/\d+ (h|min)/);

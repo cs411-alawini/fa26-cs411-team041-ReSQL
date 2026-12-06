@@ -62,6 +62,10 @@ class RiskModel(ABC):
     def score_cells(self, cell_ids: list[str], condition_id: int) -> dict[str, CellScore]:
         """Scores for the given cells. Cells with no history may be omitted; they score 0."""
 
+    def info(self) -> dict:
+        """What the API reports about the active model."""
+        return {"name": self.name, "placeholder": self.is_placeholder}
+
     def score_cell(self, cell_id: str, condition_id: int) -> CellScore:
         return self.score_cells([cell_id], condition_id).get(cell_id) or CellScore(cell_id, 0.0)
 

@@ -45,8 +45,8 @@ def test_risk_model_selection(app):
         app.config["RISK_MODEL"] = "ml"
         model = get_risk_model()
         assert isinstance(model, MLRiskModel) and model.is_placeholder is False
-        with pytest.raises(NotImplementedError):
-            model.score_cells(["401_-883"], 1)
+        scores = model.score_cells(["401_-883"], 1)
+        assert 0 < scores["401_-883"].score <= 100
         app.config["RISK_MODEL"] = "magic"
         with pytest.raises(RuntimeError):
             get_risk_model()

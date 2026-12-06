@@ -6,3 +6,5 @@ PyJWT==2.10.1
 python-dotenv==1.1.1
 requests==2.32.5
 gunicorn==23.0.0; sys_platform != "win32"
+lightgbm==4.7.0
+numpy>=1.24,<3

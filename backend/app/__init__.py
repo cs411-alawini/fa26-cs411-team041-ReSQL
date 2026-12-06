@@ -126,11 +126,15 @@ def _register_commands(app: Flask) -> None:
     def init_db(drop: bool, demo: bool, force: bool):
         """Create the schema in a local database from ../database/*.sql."""
         from .db import get_db
-        from .dbsetup import DATABASE_DIR, apply_schema, drop_all, run_sql_file
+        from .dbsetup import DATABASE_DIR, apply_schema, drop_all, is_cloud_sql, run_sql_file
         if app.config["DB_HOST"] not in ("127.0.0.1", "localhost") and not force:
             raise click.ClickException("Refusing to touch a non-local database (this is not for Cloud SQL). "
                                        "Use --force if you really mean it.")
         conn = get_db()
+        if is_cloud_sql(conn):
+            # the Auth Proxy makes Cloud SQL look local (127.0.0.1), so --force does not override this
+            raise click.ClickException("This is Google Cloud SQL (through the Cloud SQL Auth Proxy). init-db only sets up "
+                                       "a local MySQL; point backend/.env at your local server instead.")
         if drop:
             drop_all(conn)
         apply_schema(conn)

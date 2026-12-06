@@ -125,6 +125,9 @@ export interface RouteOptionSummary {
 export interface RiskModelInfo {
   name: string;
   placeholder: boolean;
+  /** Set for the ML model: what it is and when it was trained. */
+  label?: string;
+  version?: string;
 }
 
 export interface AnalyzeResponse {

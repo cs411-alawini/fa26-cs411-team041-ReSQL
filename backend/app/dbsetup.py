@@ -56,3 +56,16 @@ def drop_all(conn) -> None:
 def apply_schema(conn, database_dir: str = DATABASE_DIR) -> None:
     for name in SCHEMA_FILES:
         run_sql_file(conn, os.path.join(database_dir, name))
+
+
+def is_cloud_sql(conn) -> bool:
+    """True when the server is Google Cloud SQL, whose version ends in "-google".
+
+    Through the Cloud SQL Auth Proxy, Cloud SQL is reached on 127.0.0.1, so a host check alone cannot tell
+    it apart from a local MySQL. Anything that drops or reloads tables checks this first.
+    """
+    with conn.cursor() as cur:
+        cur.execute("SELECT VERSION() AS v")
+        row = cur.fetchone()
+    version = row["v"] if isinstance(row, dict) else row[0]
+    return "google" in str(version).lower()

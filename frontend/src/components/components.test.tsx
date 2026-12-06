@@ -92,6 +92,14 @@ describe('RiskSummary', () => {
     expect(screen.getByRole('img', { name: 'No score yet' })).toBeInTheDocument();
   });
 
+  it('labels scores from the ML model', () => {
+    const result = { ...analyzeResponse, risk_model: { name: 'ml', placeholder: false, label: 'LightGBM fatal-crash rate model', version: '2026-11-28' } };
+    renderWithProviders(<RiskSummary result={result} route={result.routes[0]} units="metric" />);
+    const badge = screen.getByText('ML model');
+    expect(badge).toHaveAttribute('title', expect.stringContaining('LightGBM fatal-crash rate model, trained 2026-11-28'));
+    expect(screen.queryByText('Placeholder model')).not.toBeInTheDocument();
+  });
+
   it('shows the selected route score, factors and placeholder notice', () => {
     const route = analyzeResponse.routes[0];
     renderWithProviders(<RiskSummary result={analyzeResponse} route={route} units="metric" originLabel="Champaign" destinationLabel="Bloomington" />);
@@ -99,6 +107,7 @@ describe('RiskSummary', () => {
     expect(screen.getByTestId('risk-level')).toHaveTextContent('High risk');
     expect(screen.getByText(/12 fatal crashes recorded/)).toBeInTheDocument();
     expect(screen.getByText('Placeholder model')).toBeInTheDocument();
+    expect(screen.queryByText('ML model')).not.toBeInTheDocument();
     expect(screen.getByTestId('factor-time')).toHaveTextContent('50%');
     expect(screen.getByText('Interstate')).toBeInTheDocument();
     expect(screen.getByTestId('route-distance')).toHaveTextContent('80 km');

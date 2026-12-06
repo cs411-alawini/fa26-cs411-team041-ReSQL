@@ -26,7 +26,7 @@ def health():
     return jsonify({
         "status": "ok" if db == "ok" else "degraded",
         "database": db,
-        "risk_model": {"name": model.name, "placeholder": model.is_placeholder},
+        "risk_model": model.info(),
         "routing_provider": current_app.config["ROUTING_PROVIDER"],
     }), status
 

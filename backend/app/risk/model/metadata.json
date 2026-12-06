@@ -1,0 +1,182 @@
+{
+  "name": "LightGBM fatal-crash rate model",
+  "version": "2026-11-28",
+  "created_at": "2026-11-28T00:43:37",
+  "target": "expected fatal crashes per day in a 0.1-degree grid cell, by light period and station weather class",
+  "features": [
+    "period",
+    "wbin",
+    "lat",
+    "lon",
+    "station_km",
+    "wet_share",
+    "snow_share",
+    "h_n",
+    "h_fat",
+    "h_p0",
+    "h_p1",
+    "h_b0",
+    "h_b1",
+    "h_b2",
+    "days0",
+    "days1",
+    "days2",
+    "h_rural",
+    "h_freeway",
+    "h_local",
+    "h_speeding",
+    "h_moto",
+    "h_truck",
+    "h_ped",
+    "r1_h_n",
+    "r1_h_p0",
+    "r1_h_p1",
+    "r1_h_b1",
+    "r1_h_b2",
+    "r2_h_n",
+    "h_same_p",
+    "r1_same_p",
+    "h_same_b",
+    "h_rate_b",
+    "r1_same_b"
+  ],
+  "static_cols": [
+    "lat",
+    "lon",
+    "station_km",
+    "wet_share",
+    "snow_share"
+  ],
+  "hist_cols": [
+    "h_n",
+    "h_fat",
+    "h_p0",
+    "h_p1",
+    "h_b0",
+    "h_b1",
+    "h_b2",
+    "days0",
+    "days1",
+    "days2",
+    "h_rural",
+    "h_freeway",
+    "h_local",
+    "h_speeding",
+    "h_moto",
+    "h_truck",
+    "h_ped",
+    "r1_h_n",
+    "r1_h_p0",
+    "r1_h_p1",
+    "r1_h_b1",
+    "r1_h_b2",
+    "r2_h_n"
+  ],
+  "years": [
+    2022,
+    2023,
+    2024
+  ],
+  "weather_bin": {
+    "dry": 0,
+    "wet": 1,
+    "snow_ice": 2,
+    "low_visibility": 0
+  },
+  "light_period": {
+    "day": 0,
+    "dark": 1
+  },
+  "fog_factor": {
+    "day": 2.368149663480866,
+    "dark": 1.7049517000275767
+  },
+  "fog_note": "Fog is not in the station data: scored as a dry day times the CRSS/FARS fatality ratio.",
+  "score": {
+    "log_rate_lo": -9.58818546925561,
+    "log_rate_hi": -3.044577962860727,
+    "report_weight": 0.25,
+    "anchors": "5th and 99.9th percentile of predicted rates over all cells and conditions"
+  },
+  "training": {
+    "params": {
+      "objective": "poisson",
+      "learning_rate": 0.05,
+      "num_leaves": 127,
+      "min_data_in_leaf": 400,
+      "feature_fraction": 0.8,
+      "bagging_fraction": 0.8,
+      "bagging_freq": 1,
+      "lambda_l2": 1.0,
+      "seed": 0,
+      "deterministic": true,
+      "force_row_wise": true,
+      "num_threads": 2,
+      "verbose": -1
+    },
+    "trees": 600,
+    "rows": 1949356,
+    "crashes": 110608,
+    "cells": 62632,
+    "test_year": 2024,
+    "eval_trees": 559,
+    "lightgbm": "4.7.0",
+    "python": "3.10.8"
+  },
+  "metrics_test_year": {
+    "National rate (baseline)": {
+      "Poisson deviance": 0.55,
+      "D\u00b2 (deviance explained)": 0.0,
+      "cell Spearman": 0.1155,
+      "top 1% cells capture": 0.0211,
+      "top 5% cells capture": 0.1105
+    },
+    "Empirical Bayes": {
+      "Poisson deviance": 0.3426,
+      "D\u00b2 (deviance explained)": 0.3771,
+      "cell Spearman": 0.4331,
+      "top 1% cells capture": 0.2548,
+      "top 5% cells capture": 0.4928
+    },
+    "Poisson GLM": {
+      "Poisson deviance": 0.2875,
+      "D\u00b2 (deviance explained)": 0.4774,
+      "cell Spearman": 0.503,
+      "top 1% cells capture": 0.2518,
+      "top 5% cells capture": 0.5008
+    },
+    "LightGBM (chosen)": {
+      "Poisson deviance": 0.2735,
+      "D\u00b2 (deviance explained)": 0.5027,
+      "cell Spearman": 0.5079,
+      "top 1% cells capture": 0.2559,
+      "top 5% cells capture": 0.5036
+    },
+    "Stage 2 placeholder ranking": {
+      "Poisson deviance": null,
+      "D\u00b2 (deviance explained)": null,
+      "cell Spearman": 0.4725,
+      "top 1% cells capture": 0.2546,
+      "top 5% cells capture": 0.489
+    },
+    "2023 crash counts": {
+      "Poisson deviance": null,
+      "D\u00b2 (deviance explained)": null,
+      "cell Spearman": 0.442,
+      "top 1% cells capture": 0.2512,
+      "top 5% cells capture": 0.4741
+    }
+  },
+  "condition_effects": {
+    "model (median within-cell ratio)": {
+      "wet day vs dry day": 0.9488,
+      "snow/ice day vs dry day": 0.7601,
+      "dark period vs daylight (dry days)": 0.642
+    },
+    "data (Mantel-Haenszel, section 5)": {
+      "wet day vs dry day": 0.9329,
+      "snow/ice day vs dry day": 0.7232,
+      "dark period vs daylight (dry days)": NaN
+    }
+  }
+}

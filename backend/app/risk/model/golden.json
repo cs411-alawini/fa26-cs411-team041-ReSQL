@@ -1,0 +1,2242 @@
+[
+ {
+  "cell_id": "418_-877",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.032771527617724734,
+  "base_score": 94.29034767467263
+ },
+ {
+  "cell_id": "418_-877",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0574784763789678,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "418_-877",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.028891474928384415,
+  "base_score": 92.36459782759825
+ },
+ {
+  "cell_id": "418_-877",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.05742797335696345,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "418_-877",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.020412502187910384,
+  "base_score": 87.05561496755081
+ },
+ {
+  "cell_id": "418_-877",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.04796749561034288,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "418_-877",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.07760788209966873,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "418_-877",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.09799802601731607,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "340_-1183",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.03401494256230058,
+  "base_score": 94.85945022533504
+ },
+ {
+  "cell_id": "340_-1183",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.1018119844670589,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "340_-1183",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.032623157806566994,
+  "base_score": 94.22100244548078
+ },
+ {
+  "cell_id": "340_-1183",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.11638081527979198,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "340_-1183",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.02801707508232648,
+  "base_score": 91.89494224819543
+ },
+ {
+  "cell_id": "340_-1183",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.12115231159266095,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "340_-1183",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.08055247478223311,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "340_-1183",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.17358451600029332,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "334_-1121",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.03348929701289491,
+  "base_score": 94.6214466538936
+ },
+ {
+  "cell_id": "334_-1121",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.08083938800347706,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "334_-1121",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.032240930396703386,
+  "base_score": 94.04089349705403
+ },
+ {
+  "cell_id": "334_-1121",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.08569397116264342,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "334_-1121",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.024332765658371957,
+  "base_score": 89.74031537855588
+ },
+ {
+  "cell_id": "334_-1121",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.08477823174615184,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "334_-1121",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.07930766745129784,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "334_-1121",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.1378272520057171,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "401_-883",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0027394776926192286,
+  "base_score": 56.36336631997738
+ },
+ {
+  "cell_id": "401_-883",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0024027323793516533,
+  "base_score": 54.3589567063404
+ },
+ {
+  "cell_id": "401_-883",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0026359156670770372,
+  "base_score": 55.774445671937976
+ },
+ {
+  "cell_id": "401_-883",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.0023454519794408215,
+  "base_score": 53.99022346484878
+ },
+ {
+  "cell_id": "401_-883",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.001575528573124637,
+  "base_score": 47.90967375670757
+ },
+ {
+  "cell_id": "401_-883",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.001648687866948528,
+  "base_score": 48.60331134715229
+ },
+ {
+  "cell_id": "401_-883",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0064874931758895655,
+  "base_score": 69.53819254030806
+ },
+ {
+  "cell_id": "401_-883",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.004096542654886906,
+  "base_score": 62.51251392051069
+ },
+ {
+  "cell_id": "470_-1095",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00015125780105371088,
+  "base_score": 12.098228436121472
+ },
+ {
+  "cell_id": "470_-1095",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 7.367930711508998e-05,
+  "base_score": 1.1063759424443327
+ },
+ {
+  "cell_id": "470_-1095",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00014464692800383384,
+  "base_score": 11.41527367457046
+ },
+ {
+  "cell_id": "470_-1095",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 7.07175802708137e-05,
+  "base_score": 0.47938561989034234
+ },
+ {
+  "cell_id": "470_-1095",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00011880186106884165,
+  "base_score": 8.40716658390939
+ },
+ {
+  "cell_id": "470_-1095",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 6.236867601532827e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "470_-1095",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0003582011106642012,
+  "base_score": 25.27305465645216
+ },
+ {
+  "cell_id": "470_-1095",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0001256196599227266,
+  "base_score": 9.259933156614633
+ },
+ {
+  "cell_id": "467_-922",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0023155054088528546,
+  "base_score": 53.793846432604
+ },
+ {
+  "cell_id": "467_-922",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0020873198060092422,
+  "base_score": 52.20837344656202
+ },
+ {
+  "cell_id": "467_-922",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.002224848846635282,
+  "base_score": 53.18349497714413
+ },
+ {
+  "cell_id": "467_-922",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.002033206695905803,
+  "base_score": 51.8069640764677
+ },
+ {
+  "cell_id": "467_-922",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0014464847612806764,
+  "base_score": 46.60375026743473
+ },
+ {
+  "cell_id": "467_-922",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0016081283526395423,
+  "base_score": 48.22265357532771
+ },
+ {
+  "cell_id": "467_-922",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.005483463354763013,
+  "base_score": 66.96867265293469
+ },
+ {
+  "cell_id": "467_-922",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.003558779451756689,
+  "base_score": 60.3619306607323
+ },
+ {
+  "cell_id": "452_-1008",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 5.0771957747279094e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "452_-1008",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 3.669151774064151e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "452_-1008",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 5.444263677763088e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "452_-1008",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 3.641082759358758e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "452_-1008",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 4.443749701380341e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "452_-1008",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 3.316682673561268e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "452_-1008",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.00012023559465348374,
+  "base_score": 8.590491064301117
+ },
+ {
+  "cell_id": "452_-1008",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 6.255726554849874e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "402_-1025",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 9.325502349477892e-05,
+  "base_score": 4.707079990982458
+ },
+ {
+  "cell_id": "402_-1025",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 5.079229640224292e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "402_-1025",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 8.320731270372762e-05,
+  "base_score": 2.9648805821586444
+ },
+ {
+  "cell_id": "402_-1025",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 4.67812863644957e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "402_-1025",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 6.97195409648756e-05,
+  "base_score": 0.2621726306805489
+ },
+ {
+  "cell_id": "402_-1025",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 3.9417118184211995e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "402_-1025",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.00022084185250706095,
+  "base_score": 17.881906211313147
+ },
+ {
+  "cell_id": "402_-1025",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 8.659841209930864e-05,
+  "base_score": 3.5753426596458
+ },
+ {
+  "cell_id": "384_-1057",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00010236944590918028,
+  "base_score": 6.132140400953627
+ },
+ {
+  "cell_id": "384_-1057",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 5.6828875084781844e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "384_-1057",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 9.920430837903622e-05,
+  "base_score": 5.652178183332186
+ },
+ {
+  "cell_id": "384_-1057",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 5.4595829948066186e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "384_-1057",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 7.790187523054868e-05,
+  "base_score": 1.9580168283669164
+ },
+ {
+  "cell_id": "384_-1057",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 4.486929880908536e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "384_-1057",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.000242426168880548,
+  "base_score": 19.306966621284317
+ },
+ {
+  "cell_id": "384_-1057",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 9.68904871864536e-05,
+  "base_score": 5.291519296964416
+ },
+ {
+  "cell_id": "441_-1051",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00011016000659249736,
+  "base_score": 7.25301487127182
+ },
+ {
+  "cell_id": "441_-1051",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 6.075907032077492e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "441_-1051",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0001041372888669392,
+  "base_score": 6.393797683255966
+ },
+ {
+  "cell_id": "441_-1051",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 5.72524926757248e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "441_-1051",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 8.676443668808725e-05,
+  "base_score": 3.6046131005830992
+ },
+ {
+  "cell_id": "441_-1051",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 5.0131998605593336e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "441_-1051",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0002608753825410726,
+  "base_score": 20.42784109160251
+ },
+ {
+  "cell_id": "441_-1051",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.00010359128023550027,
+  "base_score": 6.313460420107521
+ },
+ {
+  "cell_id": "365_-1166",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00011897569792810565,
+  "base_score": 8.429511762689001
+ },
+ {
+  "cell_id": "365_-1166",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 9.12059371859724e-05,
+  "base_score": 4.367543540726467
+ },
+ {
+  "cell_id": "365_-1166",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00010884010262052111,
+  "base_score": 7.068803677643795
+ },
+ {
+  "cell_id": "365_-1166",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 8.37601780310132e-05,
+  "base_score": 3.0660855368378552
+ },
+ {
+  "cell_id": "365_-1166",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 9.623419571465381e-05,
+  "base_score": 5.187653297938424
+ },
+ {
+  "cell_id": "365_-1166",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 7.952243111341331e-05,
+  "base_score": 2.2726614543854153
+ },
+ {
+  "cell_id": "365_-1166",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0002817522590108446,
+  "base_score": 21.604337983019693
+ },
+ {
+  "cell_id": "365_-1166",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.000155501717657832,
+  "base_score": 12.521100754896766
+ },
+ {
+  "cell_id": "467_-1145",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00012859915970320524,
+  "base_score": 9.61816839211002
+ },
+ {
+  "cell_id": "467_-1145",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 5.620801197444866e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "467_-1145",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00011330983446817163,
+  "base_score": 7.683848325493934
+ },
+ {
+  "cell_id": "467_-1145",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 5.179901759667827e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "467_-1145",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 9.708995826953949e-05,
+  "base_score": 5.322948610850548
+ },
+ {
+  "cell_id": "467_-1145",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 4.66975584275955e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "467_-1145",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.00030454205677506765,
+  "base_score": 22.792994612440708
+ },
+ {
+  "cell_id": "467_-1145",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 9.583194557100664e-05,
+  "base_score": 5.12364168281697
+ },
+ {
+  "cell_id": "409_-1000",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0001384371798611254,
+  "base_score": 10.744708607987748
+ },
+ {
+  "cell_id": "409_-1000",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 7.581685435593037e-05,
+  "base_score": 1.5434228306757771
+ },
+ {
+  "cell_id": "409_-1000",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00013149579474042118,
+  "base_score": 9.95857075169432
+ },
+ {
+  "cell_id": "409_-1000",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 7.109783310542566e-05,
+  "base_score": 0.5613382355722161
+ },
+ {
+  "cell_id": "409_-1000",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00010455069773066305,
+  "base_score": 6.454345105299707
+ },
+ {
+  "cell_id": "409_-1000",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 7.240510997861956e-05,
+  "base_score": 0.8397781797556217
+ },
+ {
+  "cell_id": "409_-1000",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0003278399609013643,
+  "base_score": 23.91953482831844
+ },
+ {
+  "cell_id": "409_-1000",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.00012926407472488665,
+  "base_score": 9.696980044846077
+ },
+ {
+  "cell_id": "408_-1041",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00014944373701396505,
+  "base_score": 11.913839445327747
+ },
+ {
+  "cell_id": "408_-1041",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 8.341405139594472e-05,
+  "base_score": 3.0028037017544604
+ },
+ {
+  "cell_id": "408_-1041",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0001485027016145293,
+  "base_score": 11.817305076799538
+ },
+ {
+  "cell_id": "408_-1041",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 7.966408848668769e-05,
+  "base_score": 2.2998600052373726
+ },
+ {
+  "cell_id": "408_-1041",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00012694716731583857,
+  "base_score": 9.42058192222176
+ },
+ {
+  "cell_id": "408_-1041",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 6.99039889824199e-05,
+  "base_score": 0.3025491041585654
+ },
+ {
+  "cell_id": "408_-1041",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0003539051355189444,
+  "base_score": 25.08866566565845
+ },
+ {
+  "cell_id": "408_-1041",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0001422169287337036,
+  "base_score": 11.156360915924761
+ },
+ {
+  "cell_id": "409_-1218",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00016180527512681906,
+  "base_score": 13.128362563101115
+ },
+ {
+  "cell_id": "409_-1218",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 8.285228058428211e-05,
+  "base_score": 2.8995348707220376
+ },
+ {
+  "cell_id": "409_-1218",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0001413235249089017,
+  "base_score": 11.0600563299403
+ },
+ {
+  "cell_id": "409_-1218",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 7.529967905307778e-05,
+  "base_score": 1.438820769014121
+ },
+ {
+  "cell_id": "409_-1218",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00010726616274564353,
+  "base_score": 6.846195449503865
+ },
+ {
+  "cell_id": "409_-1218",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 6.113241083191971e-05,
+  "base_score": 0.0
+ },
+ {
+  "cell_id": "409_-1218",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.00038317910784100553,
+  "base_score": 26.303188783431803
+ },
+ {
+  "cell_id": "409_-1218",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.00014125913663333358,
+  "base_score": 11.053092084892338
+ },
+ {
+  "cell_id": "327_-1139",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00017673630201483657,
+  "base_score": 14.477239243492981
+ },
+ {
+  "cell_id": "327_-1139",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00012188709793302621,
+  "base_score": 8.79897060163994
+ },
+ {
+  "cell_id": "327_-1139",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00016734990572924032,
+  "base_score": 13.643265962407956
+ },
+ {
+  "cell_id": "327_-1139",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00011839164752232505,
+  "base_score": 8.354307408316448
+ },
+ {
+  "cell_id": "327_-1139",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00020630234591874168,
+  "base_score": 16.841133910028823
+ },
+ {
+  "cell_id": "327_-1139",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.00022052710894823776,
+  "base_score": 17.860110658457604
+ },
+ {
+  "cell_id": "327_-1139",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.00041853801414128795,
+  "base_score": 27.65206546382369
+ },
+ {
+  "cell_id": "327_-1139",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.00020781161483234077,
+  "base_score": 16.95252781581024
+ },
+ {
+  "cell_id": "305_-827",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00019384438986752182,
+  "base_score": 15.889257315448651
+ },
+ {
+  "cell_id": "305_-827",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0001600203587226389,
+  "base_score": 12.958845096047913
+ },
+ {
+  "cell_id": "305_-827",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00017616410007965876,
+  "base_score": 14.427681639225916
+ },
+ {
+  "cell_id": "305_-827",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.0001485204660740607,
+  "base_score": 11.819133069376363
+ },
+ {
+  "cell_id": "305_-827",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00016050611094867783,
+  "base_score": 13.005164609147455
+ },
+ {
+  "cell_id": "305_-827",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0001706457556126679,
+  "base_score": 13.941311632112589
+ },
+ {
+  "cell_id": "305_-827",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0004590525266324256,
+  "base_score": 29.06408353577933
+ },
+ {
+  "cell_id": "305_-827",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.00027282698264318583,
+  "base_score": 21.112402310218215
+ },
+ {
+  "cell_id": "407_-909",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00021341197661949832,
+  "base_score": 17.35891662725156
+ },
+ {
+  "cell_id": "407_-909",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00011155368017554422,
+  "base_score": 7.445141268237314
+ },
+ {
+  "cell_id": "407_-909",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0001942060356835322,
+  "base_score": 15.917741786583322
+ },
+ {
+  "cell_id": "407_-909",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00010557549882978942,
+  "base_score": 6.603410069498003
+ },
+ {
+  "cell_id": "407_-909",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0001418313962605741,
+  "base_score": 11.114876808325546
+ },
+ {
+  "cell_id": "407_-909",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 8.143677571241634e-05,
+  "base_score": 2.636189169103813
+ },
+ {
+  "cell_id": "407_-909",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0005053915006142514,
+  "base_score": 30.533742847582246
+ },
+ {
+  "cell_id": "407_-909",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0001901936366596267,
+  "base_score": 15.598698482407613
+ },
+ {
+  "cell_id": "437_-736",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0002343925234663894,
+  "base_score": 18.791959493434128
+ },
+ {
+  "cell_id": "437_-736",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00012414550248104658,
+  "base_score": 9.079535951948806
+ },
+ {
+  "cell_id": "437_-736",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0002087124423200798,
+  "base_score": 17.018629872244194
+ },
+ {
+  "cell_id": "437_-736",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00011977203150875407,
+  "base_score": 8.531457751874077
+ },
+ {
+  "cell_id": "437_-736",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.000186676375492234,
+  "base_score": 15.313440110613746
+ },
+ {
+  "cell_id": "437_-736",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.00011074519824589924,
+  "base_score": 7.333981479046277
+ },
+ {
+  "cell_id": "437_-736",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.000555076575569361,
+  "base_score": 31.966785713764818
+ },
+ {
+  "cell_id": "437_-736",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0002116620855058381,
+  "base_score": 17.233093166119104
+ },
+ {
+  "cell_id": "437_-1068",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0002567064987045177,
+  "base_score": 20.18165536208488
+ },
+ {
+  "cell_id": "437_-1068",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00015111128576810728,
+  "base_score": 12.083418324375087
+ },
+ {
+  "cell_id": "437_-1068",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00028249298511669185,
+  "base_score": 21.644461846772586
+ },
+ {
+  "cell_id": "437_-1068",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00016262031324274374,
+  "base_score": 13.205147580290056
+ },
+ {
+  "cell_id": "437_-1068",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00023245740043576562,
+  "base_score": 18.66526826991653
+ },
+ {
+  "cell_id": "437_-1068",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0001585644791290581,
+  "base_score": 12.819170915279187
+ },
+ {
+  "cell_id": "437_-1068",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.000607919408520455,
+  "base_score": 33.35648158241557
+ },
+ {
+  "cell_id": "437_-1068",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0002576374435636875,
+  "base_score": 20.236975538545387
+ },
+ {
+  "cell_id": "364_-761",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0002809929487989519,
+  "base_score": 21.56309781247029
+ },
+ {
+  "cell_id": "364_-761",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00017773567304150726,
+  "base_score": 14.563409771434735
+ },
+ {
+  "cell_id": "364_-761",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00027033504700268253,
+  "base_score": 20.97217802985388
+ },
+ {
+  "cell_id": "364_-761",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00017316771079567756,
+  "base_score": 14.165511330827673
+ },
+ {
+  "cell_id": "364_-761",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0002064711216681382,
+  "base_score": 16.85363106194559
+ },
+ {
+  "cell_id": "364_-761",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.00015722908218554745,
+  "base_score": 12.689923326615407
+ },
+ {
+  "cell_id": "364_-761",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0006654333571387342,
+  "base_score": 34.73792403280098
+ },
+ {
+  "cell_id": "364_-761",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.00030303073790766334,
+  "base_score": 22.716966985605005
+ },
+ {
+  "cell_id": "318_-918",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0003108088002805087,
+  "base_score": 23.104271502184826
+ },
+ {
+  "cell_id": "318_-918",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00023671451269400377,
+  "base_score": 18.942605242246984
+ },
+ {
+  "cell_id": "318_-918",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0002905316783031655,
+  "base_score": 22.073260472020888
+ },
+ {
+  "cell_id": "318_-918",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00022663312419198155,
+  "base_score": 18.277493373009403
+ },
+ {
+  "cell_id": "318_-918",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00021848142068394563,
+  "base_score": 17.717686916335385
+ },
+ {
+  "cell_id": "318_-918",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.00019214882172697892,
+  "base_score": 15.754995928895271
+ },
+ {
+  "cell_id": "318_-918",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0007360417557911783,
+  "base_score": 36.2790977225155
+ },
+ {
+  "cell_id": "318_-918",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0004035868108388411,
+  "base_score": 27.09616245641727
+ },
+ {
+  "cell_id": "426_-766",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0003408799859855258,
+  "base_score": 24.515611271039926
+ },
+ {
+  "cell_id": "426_-766",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00019453542029391083,
+  "base_score": 15.943639135302698
+ },
+ {
+  "cell_id": "426_-766",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0003130727903250625,
+  "base_score": 23.21518566415866
+ },
+ {
+  "cell_id": "426_-766",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.000193127574212658,
+  "base_score": 15.832641048512066
+ },
+ {
+  "cell_id": "426_-766",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0002206863611820231,
+  "base_score": 17.871142538797386
+ },
+ {
+  "cell_id": "426_-766",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.00017539535076445953,
+  "base_score": 14.360847338196098
+ },
+ {
+  "cell_id": "426_-766",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0008072548240989852,
+  "base_score": 37.690437491370616
+ },
+ {
+  "cell_id": "426_-766",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0003316734955456824,
+  "base_score": 24.097196349473
+ },
+ {
+  "cell_id": "311_-887",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00037143813772542723,
+  "base_score": 25.827607167405702
+ },
+ {
+  "cell_id": "311_-887",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00028232347249234295,
+  "base_score": 21.63528892960833
+ },
+ {
+  "cell_id": "311_-887",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00035322732712836233,
+  "base_score": 25.059368942151718
+ },
+ {
+  "cell_id": "311_-887",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00027426438044497807,
+  "base_score": 21.192705143912196
+ },
+ {
+  "cell_id": "311_-887",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00026655113733846234,
+  "base_score": 20.756761772609813
+ },
+ {
+  "cell_id": "311_-887",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0003130498431471029,
+  "base_score": 23.214065497519375
+ },
+ {
+  "cell_id": "311_-887",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.00087962110085843,
+  "base_score": 39.00243338773639
+ },
+ {
+  "cell_id": "311_-887",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0004813478843835089,
+  "base_score": 29.788846143778613
+ },
+ {
+  "cell_id": "446_-1239",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0004052503475065741,
+  "base_score": 27.159023943315074
+ },
+ {
+  "cell_id": "446_-1239",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00021966142519812647,
+  "base_score": 17.800002440438547
+ },
+ {
+  "cell_id": "446_-1239",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00032150144784988556,
+  "base_score": 23.62117466350829
+ },
+ {
+  "cell_id": "446_-1239",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00020423243890509827,
+  "base_score": 16.687028704505334
+ },
+ {
+  "cell_id": "446_-1239",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0001993829045525866,
+  "base_score": 16.319775134123613
+ },
+ {
+  "cell_id": "446_-1239",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.00015532458870819673,
+  "base_score": 12.503683304578178
+ },
+ {
+  "cell_id": "446_-1239",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0009596934740731974,
+  "base_score": 40.333850163645764
+ },
+ {
+  "cell_id": "446_-1239",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.00037451212032202613,
+  "base_score": 25.95355965460883
+ },
+ {
+  "cell_id": "433_-767",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00043930774607461685,
+  "base_score": 28.392214738875044
+ },
+ {
+  "cell_id": "433_-767",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00021900326273219576,
+  "base_score": 17.754144608796125
+ },
+ {
+  "cell_id": "433_-767",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00040359428893545603,
+  "base_score": 27.096445617028596
+ },
+ {
+  "cell_id": "433_-767",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00022012397680207693,
+  "base_score": 17.83214883682988
+ },
+ {
+  "cell_id": "433_-767",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0002824833343921009,
+  "base_score": 21.643939760311966
+ },
+ {
+  "cell_id": "433_-767",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.00020147921378905998,
+  "base_score": 16.479612032487292
+ },
+ {
+  "cell_id": "433_-767",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0010403464910311417,
+  "base_score": 41.567040959205734
+ },
+ {
+  "cell_id": "433_-767",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.00037338998510684317,
+  "base_score": 25.907701822966423
+ },
+ {
+  "cell_id": "332_-796",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0004791175655797561,
+  "base_score": 29.717872233476083
+ },
+ {
+  "cell_id": "332_-796",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0004156495766480442,
+  "base_score": 27.54623425956489
+ },
+ {
+  "cell_id": "332_-796",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00046227498337235353,
+  "base_score": 29.170985966835072
+ },
+ {
+  "cell_id": "332_-796",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00041321970519409934,
+  "base_score": 27.456633590633633
+ },
+ {
+  "cell_id": "332_-796",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00035878680263110014,
+  "base_score": 25.298021881922487
+ },
+ {
+  "cell_id": "332_-796",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0003230297399809678,
+  "base_score": 23.693647624872362
+ },
+ {
+  "cell_id": "332_-796",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0011346221016954711,
+  "base_score": 42.89269845380678
+ },
+ {
+  "cell_id": "332_-796",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0007086624523218255,
+  "base_score": 35.69979147373519
+ },
+ {
+  "cell_id": "353_-923",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0005226939131364665,
+  "base_score": 31.048178698290812
+ },
+ {
+  "cell_id": "353_-923",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0003559688017371583,
+  "base_score": 25.177518687104815
+ },
+ {
+  "cell_id": "353_-923",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.00045777136113334143,
+  "base_score": 29.021373262421946
+ },
+ {
+  "cell_id": "353_-923",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00033661427522824774,
+  "base_score": 24.323167314962234
+ },
+ {
+  "cell_id": "353_-923",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0002957732064484379,
+  "base_score": 22.34650956797819
+ },
+ {
+  "cell_id": "353_-923",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0002447017530288929,
+  "base_score": 19.449746098963274
+ },
+ {
+  "cell_id": "353_-923",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.00123781741449762,
+  "base_score": 44.2230049186215
+ },
+ {
+  "cell_id": "353_-923",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0006069096136785474,
+  "base_score": 33.331075901275106
+ },
+ {
+  "cell_id": "382_-888",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0005721563040452581,
+  "base_score": 32.42992679633166
+ },
+ {
+  "cell_id": "382_-888",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0003828093837383885,
+  "base_score": 26.288436192295134
+ },
+ {
+  "cell_id": "382_-888",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0005419550696382329,
+  "base_score": 31.601192613210895
+ },
+ {
+  "cell_id": "382_-888",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00037270591546189106,
+  "base_score": 25.87967857039698
+ },
+ {
+  "cell_id": "382_-888",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00033267508660987064,
+  "base_score": 24.143275823327798
+ },
+ {
+  "cell_id": "382_-888",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0002678525656271479,
+  "base_score": 20.831194579397998
+ },
+ {
+  "cell_id": "382_-888",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.001354951758883234,
+  "base_score": 45.60475301666233
+ },
+ {
+  "cell_id": "382_-888",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0006526715095912745,
+  "base_score": 34.44199340646542
+ },
+ {
+  "cell_id": "370_-853",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0006332141192137757,
+  "base_score": 33.97947592465525
+ },
+ {
+  "cell_id": "370_-853",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0003026578231773323,
+  "base_score": 22.69814900678308
+ },
+ {
+  "cell_id": "370_-853",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0005321069639709725,
+  "base_score": 31.320940910896372
+ },
+ {
+  "cell_id": "370_-853",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.00029648274629763256,
+  "base_score": 22.383126362110676
+ },
+ {
+  "cell_id": "370_-853",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.00032364878211404535,
+  "base_score": 23.722905626392098
+ },
+ {
+  "cell_id": "370_-853",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.00021657363345484854,
+  "base_score": 17.583657151230092
+ },
+ {
+  "cell_id": "370_-853",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.001499545803327436,
+  "base_score": 47.154302144985934
+ },
+ {
+  "cell_id": "370_-853",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0005160169701528384,
+  "base_score": 30.85170622095335
+ },
+ {
+  "cell_id": "407_-899",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0007025713948974917,
+  "base_score": 35.567871923981976
+ },
+ {
+  "cell_id": "407_-899",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0005313542256509817,
+  "base_score": 31.29930699154012
+ },
+ {
+  "cell_id": "407_-899",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.000665898806502892,
+  "base_score": 34.748609629739526
+ },
+ {
+  "cell_id": "407_-899",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.0005165500533774871,
+  "base_score": 30.867485587230657
+ },
+ {
+  "cell_id": "407_-899",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0006014606444453658,
+  "base_score": 33.19325025873446
+ },
+ {
+  "cell_id": "407_-899",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0005575896719202817,
+  "base_score": 32.03581886805291
+ },
+ {
+  "cell_id": "407_-899",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0016637942123977777,
+  "base_score": 48.74269814431267
+ },
+ {
+  "cell_id": "407_-899",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0009059332903404778,
+  "base_score": 39.452864205710426
+ },
+ {
+  "cell_id": "414_-845",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0007866977594841593,
+  "base_score": 37.29623212035177
+ },
+ {
+  "cell_id": "414_-845",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00041557815593015746,
+  "base_score": 27.54360812520674
+ },
+ {
+  "cell_id": "414_-845",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0007523525245394074,
+  "base_score": 36.61405280936685
+ },
+ {
+  "cell_id": "414_-845",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.0004135382677382406,
+  "base_score": 27.46841043930546
+ },
+ {
+  "cell_id": "414_-845",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0004671249729064554,
+  "base_score": 29.33048382288671
+ },
+ {
+  "cell_id": "414_-845",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0003275576560743773,
+  "base_score": 23.90636966574027
+ },
+ {
+  "cell_id": "414_-845",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0018630180343835632,
+  "base_score": 50.47105834068246
+ },
+ {
+  "cell_id": "414_-845",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0007085406834474473,
+  "base_score": 35.69716533937703
+ },
+ {
+  "cell_id": "436_-1236",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0008876296094864341,
+  "base_score": 39.140939586202364
+ },
+ {
+  "cell_id": "436_-1236",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.000581720380970212,
+  "base_score": 32.68326831054033
+ },
+ {
+  "cell_id": "436_-1236",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0008502070239761456,
+  "base_score": 38.4826685628444
+ },
+ {
+  "cell_id": "436_-1236",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.0005837587641300466,
+  "base_score": 32.73672407104606
+ },
+ {
+  "cell_id": "436_-1236",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0007858675212470419,
+  "base_score": 37.28009571324311
+ },
+ {
+  "cell_id": "436_-1236",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0005838802137057064,
+  "base_score": 32.739903141647844
+ },
+ {
+  "cell_id": "436_-1236",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0021020397610009515,
+  "base_score": 52.31576580653305
+ },
+ {
+  "cell_id": "436_-1236",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0009918051524758524,
+  "base_score": 40.83682552471062
+ },
+ {
+  "cell_id": "309_-973",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0010115839879870899,
+  "base_score": 41.13858593944823
+ },
+ {
+  "cell_id": "309_-973",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0009684278554762778,
+  "base_score": 40.47230671744499
+ },
+ {
+  "cell_id": "309_-973",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0008749937184958995,
+  "base_score": 38.921827390661
+ },
+ {
+  "cell_id": "309_-973",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.0008815598652241666,
+  "base_score": 39.0360794291248
+ },
+ {
+  "cell_id": "309_-973",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0006375937706966907,
+  "base_score": 34.08481126987365
+ },
+ {
+  "cell_id": "309_-973",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.00078391504743153,
+  "base_score": 37.24208038946517
+ },
+ {
+  "cell_id": "309_-973",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0023955822807342595,
+  "base_score": 54.31341215977894
+ },
+ {
+  "cell_id": "309_-973",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0016511227185483403,
+  "base_score": 48.62586393161527
+ },
+ {
+  "cell_id": "399_-822",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0011805618737741016,
+  "base_score": 43.499257509782694
+ },
+ {
+  "cell_id": "399_-822",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.001031155732062667,
+  "base_score": 41.431434125278635
+ },
+ {
+  "cell_id": "399_-822",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0010945705051460823,
+  "base_score": 42.343496934182454
+ },
+ {
+  "cell_id": "399_-822",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.0009957332451813385,
+  "base_score": 40.897231447112745
+ },
+ {
+  "cell_id": "399_-822",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0007482566516730148,
+  "base_score": 36.53062848418684
+ },
+ {
+  "cell_id": "399_-822",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0008387697636401799,
+  "base_score": 38.27569364542878
+ },
+ {
+  "cell_id": "399_-822",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.002795747204096479,
+  "base_score": 56.67408373011339
+ },
+ {
+  "cell_id": "399_-822",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0017580707183734244,
+  "base_score": 49.58499133944893
+ },
+ {
+  "cell_id": "364_-945",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0014155080569060558,
+  "base_score": 46.27292674237041
+ },
+ {
+  "cell_id": "364_-945",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0008408397989427482,
+  "base_score": 38.313362497626855
+ },
+ {
+  "cell_id": "364_-945",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0011944624081268805,
+  "base_score": 43.67814548728217
+ },
+ {
+  "cell_id": "364_-945",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.000757985848072273,
+  "base_score": 36.72805290233794
+ },
+ {
+  "cell_id": "364_-945",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0007919203440657664,
+  "base_score": 37.39734878630228
+ },
+ {
+  "cell_id": "364_-945",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0006771550782668219,
+  "base_score": 35.00477714467335
+ },
+ {
+  "cell_id": "364_-945",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0033521349286165306,
+  "base_score": 59.447752962701095
+ },
+ {
+  "cell_id": "364_-945",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0014335912446582844,
+  "base_score": 46.46691971179715
+ },
+ {
+  "cell_id": "398_-777",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0017812346010470746,
+  "base_score": 49.78502923748145
+ },
+ {
+  "cell_id": "398_-777",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.00131683959967591,
+  "base_score": 45.16873621364622
+ },
+ {
+  "cell_id": "398_-777",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.001653323363385327,
+  "base_score": 48.64621860346393
+ },
+ {
+  "cell_id": "398_-777",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.0012636430770896583,
+  "base_score": 44.53856787031024
+ },
+ {
+  "cell_id": "398_-777",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0011746353975312979,
+  "base_score": 43.42234748900243
+ },
+ {
+  "cell_id": "398_-777",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0011462012922705542,
+  "base_score": 43.047866763011875
+ },
+ {
+  "cell_id": "398_-777",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.004218230121050105,
+  "base_score": 62.959855457812154
+ },
+ {
+  "cell_id": "398_-777",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.0022451479141310762,
+  "base_score": 53.32229342781651
+ },
+ {
+  "cell_id": "413_-874",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.0024812267463695417,
+  "base_score": 54.850222609395175
+ },
+ {
+  "cell_id": "413_-874",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0023627103818072022,
+  "base_score": 54.10226108052936
+ },
+ {
+  "cell_id": "413_-874",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.0021924479923520553,
+  "base_score": 52.95930281826392
+ },
+ {
+  "cell_id": "413_-874",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.0021238361391411336,
+  "base_score": 52.473412258062964
+ },
+ {
+  "cell_id": "413_-874",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.0018351050375708998,
+  "base_score": 50.2403591308316
+ },
+ {
+  "cell_id": "413_-874",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0020391609333751995,
+  "base_score": 51.85165221225036
+ },
+ {
+  "cell_id": "413_-874",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.0058759162844347545,
+  "base_score": 68.02504882972586
+ },
+ {
+  "cell_id": "413_-874",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.004028307082134994,
+  "base_score": 62.25581829469964
+ },
+ {
+  "cell_id": "379_-845",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.00425568422414746,
+  "base_score": 63.09494785668722
+ },
+ {
+  "cell_id": "379_-845",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.0043996464343183375,
+  "base_score": 63.60336203026973
+ },
+ {
+  "cell_id": "379_-845",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.003970670907482068,
+  "base_score": 62.03558604417384
+ },
+ {
+  "cell_id": "379_-845",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.004221968743202183,
+  "base_score": 62.97339399298744
+ },
+ {
+  "cell_id": "379_-845",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.002524484189827535,
+  "base_score": 55.11435316607265
+ },
+ {
+  "cell_id": "379_-845",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.0031543018186393577,
+  "base_score": 58.5181394883289
+ },
+ {
+  "cell_id": "379_-845",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.010078097163295639,
+  "base_score": 76.26977407701791
+ },
+ {
+  "cell_id": "379_-845",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.007501184667711315,
+  "base_score": 71.75691924444003
+ },
+ {
+  "cell_id": "258_-803",
+  "weather_group": "dry",
+  "light_group": "day",
+  "rate": 0.06042146894168401,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "258_-803",
+  "weather_group": "dry",
+  "light_group": "dark",
+  "rate": 0.10214951543127265,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "258_-803",
+  "weather_group": "wet",
+  "light_group": "day",
+  "rate": 0.05157861893764345,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "258_-803",
+  "weather_group": "wet",
+  "light_group": "dark",
+  "rate": 0.09365452995228901,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "258_-803",
+  "weather_group": "snow_ice",
+  "light_group": "day",
+  "rate": 0.030476231487754062,
+  "base_score": 93.18066935762876
+ },
+ {
+  "cell_id": "258_-803",
+  "weather_group": "snow_ice",
+  "light_group": "dark",
+  "rate": 0.09320755071515867,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "258_-803",
+  "weather_group": "low_visibility",
+  "light_group": "day",
+  "rate": 0.14308708134126857,
+  "base_score": 100.0
+ },
+ {
+  "cell_id": "258_-803",
+  "weather_group": "low_visibility",
+  "light_group": "dark",
+  "rate": 0.17415998999154148,
+  "base_score": 100.0
+ }
+]

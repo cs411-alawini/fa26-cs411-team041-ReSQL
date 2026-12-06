@@ -46,7 +46,7 @@ class Config:
     PROVIDER_FALLBACK: bool = field(default_factory=lambda: _bool("PROVIDER_FALLBACK", True))
 
     # Risk scoring. "stage2_view" reads the CellRiskCurrent view; replace with the ML model later.
-    RISK_MODEL: str = field(default_factory=lambda: os.environ.get("RISK_MODEL", "stage2_view"))
+    RISK_MODEL: str = field(default_factory=lambda: os.environ.get("RISK_MODEL", "auto"))
 
     CORS_ORIGINS: list[str] = field(default_factory=lambda: _list("CORS_ORIGINS", "http://localhost:5173"))
     # Serve the built frontend (frontend/dist) from Flask, for single-server deployments.
