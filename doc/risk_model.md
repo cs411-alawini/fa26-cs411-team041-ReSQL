@@ -217,6 +217,13 @@ python scripts/train_risk_model.py
 - **Exposure is not traffic volume.** We have no vehicle-miles-travelled data, so the model uses
   crash history, road class and urbanisation as proxies. A road that is dangerous per mile
   driven but lightly used will be scored low.
+- **Scores are comparable within a condition, not across conditions.** This follows from the
+  point above and is worth stating on its own, because it is the first thing someone tries.
+  The score is the expected number of fatal crashes, and far more driving happens in dry
+  daylight than in snow at night: 49,666 crashes against 553 in our three years. So the same
+  place scores *lower* under snow, even though each mile driven in snow is more dangerous. The
+  model ranks places against each other under one condition — which is what top-10% capture
+  measures, and what the route recommender uses. It does not rank conditions.
 - **The grid is coarse.** A 0.1 degree cell is about 11 km across and mixes an interstate with
   the streets beside it. A route is scored by the cells it crosses, not by its actual roads.
 - **Daily weather, not weather at the moment of the crash.** GHCN-Daily says it rained that day,

@@ -148,6 +148,7 @@ The tests never touch `resql`, the database the app serves; they use separate lo
 - Stage 1 proposal: [`doc/Project_Proposal.md`](doc/Project_Proposal.md)
 - Stage 2 database design: [`doc/stage2_database_design-p2.md`](doc/stage2_database_design-p2.md)
 - Project report: [`doc/project_report.md`](doc/project_report.md)
+- Video script: [`doc/video_script.md`](doc/video_script.md)
 - Risk model: [`doc/risk_model.md`](doc/risk_model.md)
 - Advanced database programs: [`doc/advanced_database_programs.md`](doc/advanced_database_programs.md)
 - Keyword search: [`doc/keyword_search.md`](doc/keyword_search.md)

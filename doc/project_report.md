@@ -75,6 +75,14 @@ per cell, because CRSS is a sample without usable coordinates.
 was raining at 02:14. The police-reported condition in FARS is what actually drives the
 condition profile; the station readings are context around it.
 
+**A score means less than it looks like it means across conditions.** Because the score is
+expected crashes and not crashes per mile, and because 49,666 of our crashes happened in dry
+daylight against 553 in snow at night, the same place scores *lower* under snow. The model
+ranks places against each other under one condition — which is what top-10% capture measures
+and what the route recommender uses — and does not rank conditions against each other. We only
+noticed how readily this misleads when preparing the demo, which is itself a lesson: we should
+have asked what the number means to a user much earlier than we did.
+
 These are limits of the data, and we would rather state them than let the interface imply a
 precision the numbers do not have.
 
