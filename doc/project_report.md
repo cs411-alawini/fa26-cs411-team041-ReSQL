@@ -9,8 +9,7 @@
 | **Project video** | [Watch the project video](https://drive.google.com/file/d/12QMFOGuZ79QRgrYwYi7p0VioX1xXH234/view?usp=sharing) |
 | **Repository** | `cs411-alawini/fa26-cs411-team041-ReSQL` |
 
-<!-- TEAM: the per-member entries in section 7 and the table in section 10 are drafted from the
-     repository. Each member should confirm or amend their own entry before submission. -->
+
 
 ---
 
