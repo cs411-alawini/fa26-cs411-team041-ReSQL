@@ -184,6 +184,35 @@ CREATE TABLE CellRiskScore (
     REFERENCES ConditionProfile (condition_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- The ML risk model's output, one expected crash rate per cell and condition, written by
+-- backend/scripts/train_risk_model.py. The app reads it through backend/app/risk/ml.py; the
+-- API never runs the model itself.
+CREATE TABLE CellRiskML (
+  cell_id         VARCHAR(12)   NOT NULL,
+  condition_id    TINYINT       NOT NULL,
+  predicted_rate  DECIMAL(10,5) NOT NULL,   -- fatal crashes per year expected in this cell
+  model_version   VARCHAR(32)   NOT NULL,
+  computed_at     DATETIME      NOT NULL,
+  PRIMARY KEY (cell_id, condition_id),
+  CONSTRAINT chk_crml_rate CHECK (predicted_rate >= 0),
+  CONSTRAINT fk_crml_cell FOREIGN KEY (cell_id)
+    REFERENCES GridCell (cell_id) ON DELETE CASCADE,
+  CONSTRAINT fk_crml_condition FOREIGN KEY (condition_id)
+    REFERENCES ConditionProfile (condition_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- The curve that turns a predicted rate into the 0-100 score, fitted at training time:
+--   score = 100 * (1 - EXP(-((rate + 0.5 * recent_reports) / scale_k) ** shape_alpha))
+CREATE TABLE RiskModelCalibration (
+  model_version  VARCHAR(32)   NOT NULL,
+  scale_k        DECIMAL(10,6) NOT NULL,
+  shape_alpha    DECIMAL(10,6) NOT NULL,
+  trained_at     DATETIME      NOT NULL,
+  PRIMARY KEY (model_version),
+  CONSTRAINT chk_cal_scale CHECK (scale_k > 0),
+  CONSTRAINT chk_cal_shape CHECK (shape_alpha > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ---------------------------------------------------------------------------
 -- Application entities
 -- ---------------------------------------------------------------------------

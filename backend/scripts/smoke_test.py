@@ -58,6 +58,8 @@ EXPECTED = {
     "Subscription": ["subscription_id", "location_id", "condition_id", "alert_threshold", "baseline_score",
                      "is_active", "created_at"],
     "Alert": ["alert_id", "subscription_id", "risk_score_at_send", "sent_at"],
+    "CellRiskML": ["cell_id", "condition_id", "predicted_rate", "model_version", "computed_at"],
+    "RiskModelCalibration": ["model_version", "scale_k", "shape_alpha", "trained_at"],
 }
 VIEW = ("CellRiskCurrent", ["cell_id", "condition_id", "crash_count", "fatality_count", "recent_reports", "risk_score"])
 TRIGGERS = ["trg_crashreport_review_bi", "trg_crashreport_review_bu", "trg_person_vehicle_bi",
@@ -144,8 +146,10 @@ def check_database(conn, rep: Report) -> dict:
             rep.fail(f"{ref} must be AUTO_INCREMENT; the app inserts rows without an id")
 
     rep.section("3. View and triggers")
-    views = {r["t"] for r in q(conn, "SELECT table_name AS t FROM information_schema.views WHERE table_schema = DATABASE()")}
-    if VIEW[0] not in views:
+    # MySQL on a case-insensitive filesystem (macOS, lower_case_table_names=2) stores view
+    # names in lowercase, so compare without case.
+    views = {r["t"].lower() for r in q(conn, "SELECT table_name AS t FROM information_schema.views WHERE table_schema = DATABASE()")}
+    if VIEW[0].lower() not in views:
         rep.fail(f"view {VIEW[0]} is missing; risk scores and route analysis need it (database/views.sql)")
     else:
         try:
@@ -177,7 +181,7 @@ def check_database(conn, rep: Report) -> dict:
     rep.section("5. Data")
     counts = {t: q(conn, f"SELECT COUNT(*) AS n FROM {t}")[0]["n"] for t in EXPECTED}
     for t in ("Crash", "CrashSite", "Vehicle", "Person", "WeatherStation", "DailyWeather", "GridCell", "CellRiskScore",
-              "AppUser", "SavedLocation", "CrashReport", "RouteRequest", "Subscription", "Alert"):
+              "CellRiskML", "AppUser", "SavedLocation", "CrashReport", "RouteRequest", "Subscription", "Alert"):
         print(f"        {t:<16} {counts[t]:>12,}")
     (rep.ok if counts["Crash"] else rep.fail)(f"{counts['Crash']:,} crashes loaded")
     if counts["Crash"] and not counts["CellRiskScore"]:
@@ -192,6 +196,17 @@ def check_database(conn, rep: Report) -> dict:
     years = [r["y"] for r in q(conn, "SELECT DISTINCT data_year AS y FROM Crash ORDER BY y")]
     if years:
         rep.ok(f"crash years: {', '.join(map(str, years))}")
+
+    # The ML model only needs these when RISK_MODEL=ml; without them the app falls back to the
+    # Stage 2 view, so an untrained database is a warning, not a failure.
+    cal = q(conn, "SELECT model_version, scale_k, shape_alpha FROM RiskModelCalibration "
+                  "ORDER BY trained_at DESC LIMIT 1")
+    if not counts["CellRiskML"] or not cal:
+        rep.warn("no trained risk model (CellRiskML/RiskModelCalibration are empty); "
+                 "run `python scripts/train_risk_model.py` to use RISK_MODEL=ml")
+    else:
+        rep.ok(f"risk model '{cal[0]['model_version']}' has {counts['CellRiskML']:,} predictions "
+               f"(K={float(cal[0]['scale_k']):.4f}, alpha={float(cal[0]['shape_alpha']):.4f})")
     return {"usable": counts["Crash"] > 0}
 
 

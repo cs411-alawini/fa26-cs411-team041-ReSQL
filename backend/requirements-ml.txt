@@ -1,0 +1,6 @@
+# Training the risk model (backend/scripts/train_risk_model.py).
+# Not needed to run the API: the app reads the model's stored predictions from the database.
+-r requirements.txt
+numpy==2.2.6
+pandas==2.3.3
+scikit-learn==1.6.1
