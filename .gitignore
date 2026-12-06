@@ -23,3 +23,6 @@ ghcnd_*.csv*
 
 .DS_Store
 Thumbs.db
+
+# Local demo credentials, never committed
+demo_accounts.md
