@@ -76,4 +76,18 @@ BEGIN
   END IF;
 END//
 
+-- Record every status change a report goes through.
+-- Event: AFTER UPDATE on CrashReport. Condition: the status actually changed.
+-- Action: INSERT a row into ModerationLog, so admins can see the history of a report
+-- whoever made the change and however it was made.
+CREATE TRIGGER trg_crashreport_status_log
+AFTER UPDATE ON CrashReport
+FOR EACH ROW
+BEGIN
+  IF NEW.status <> OLD.status THEN
+    INSERT INTO ModerationLog (report_id, old_status, new_status, changed_by)
+    VALUES (NEW.report_id, OLD.status, NEW.status, NEW.reviewed_by);
+  END IF;
+END//
+
 DELIMITER ;

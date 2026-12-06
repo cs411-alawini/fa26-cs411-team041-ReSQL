@@ -160,6 +160,69 @@ export interface SavedLocation {
   cell_id: string;
 }
 
+/** A community report that matched a keyword search, with its FULLTEXT relevance. */
+export interface ReportHit {
+  report_id: number;
+  latitude: number;
+  longitude: number;
+  reason: string;
+  status: Report['status'];
+  reported_at: string;
+  author: string;
+  cell_id: string | null;
+  confirms: number;
+  flags: number;
+  relevance: number;
+  /** How many reports use this exact wording; this row is the most recent of them. */
+  report_count: number;
+}
+
+/** A county whose name, or whose state's name, matched a keyword search. */
+export interface PlaceHit {
+  state_code: number;
+  state_name: string;
+  county_code: number;
+  county_name: string;
+  crash_count: number;
+  fatality_count: number;
+  sample_cell: string | null;
+}
+
+/** A weather or light condition whose description or group matched. */
+export interface ConditionHit {
+  kind: 'weather' | 'light';
+  code: number;
+  description: string;
+  grp: string;
+  crash_count: number;
+}
+
+export interface KeywordSearchResponse {
+  query: string;
+  /** The BOOLEAN MODE expression the words became; empty when every word was too short. */
+  matched_words: string;
+  reports: ReportHit[];
+  places: PlaceHit[];
+  conditions: ConditionHit[];
+  total: number;
+}
+
+/** One status change, written by the trg_crashreport_status_log trigger. */
+export interface ModerationEntry {
+  log_id: number;
+  old_status: Report['status'];
+  new_status: Report['status'];
+  changed_by: string | null;
+  changed_at: string;
+}
+
+/** What the SERIALIZABLE moderation transaction did. */
+export interface ModerateResult {
+  report: Report;
+  net_votes: number;
+  also_removed: { report_id: number; reason: string; net_votes: number }[];
+}
+
 export interface Report {
   report_id: number;
   user_id: number;

@@ -31,26 +31,26 @@ Federal crash databases record where crashes happen and how severe they are, but
 
 ### Current status
 
-- The **risk score is a placeholder**, computed by the `CellRiskCurrent` view from the Stage 2 design. Each 0.1° grid cell (about 11 km) gets a 0–100 score for each of 8 weather × light conditions. The score is built from the cell's fatal crashes per year under that condition, weighted by how severe crashes under that condition are nationally (CRSS), plus community reports from the last 30 days. A route's score is the distance-weighted average of the cells it crosses. A machine-learning model will replace it later; the backend is ready for it (`RISK_MODEL=ml`, `backend/app/risk/ml.py`).
+- The **risk score comes from a trained model**. A gradient-boosting regressor (Poisson loss) predicts the fatal crashes to expect in each 0.1° grid cell (about 11 km) in a year under each of 8 weather × light conditions, from the cell's crash history, its neighbours', its road mix and how urban it is. It is trained on 2022–2023 and tested on 2024: on held-out map blocks, **75.4% of 2024's fatal crashes fall in the 10% of cells it ranks most dangerous**, against 65.7% for the cell's own crash count. Community reports from the last 30 days are added live. A route's score is the distance-weighted average of the cells it crosses. Full write-up and limitations: [`doc/risk_model.md`](doc/risk_model.md). The Stage 2 `CellRiskCurrent` view is still there for comparison (`RISK_MODEL=stage2_view`).
 - Not built yet: the side-by-side comparison of several locations (proposal 6.1) and drive-mode assistance.
 
 ## Tech Stack
 
 - **Frontend:** React 18, TypeScript, Vite 5, React Router, Leaflet / react-leaflet (maps), Recharts (charts), lucide-react (icons)
 - **Backend:** Python, Flask 3 REST API, PyMySQL with hand-written SQL (no ORM), JWT sign-in (PyJWT), Werkzeug password hashing
-- **Database:** MySQL 8 on Google Cloud SQL. The schema in `database/` has 23 tables in 3NF, CHECK constraints, foreign keys with delete rules, 6 triggers and the `CellRiskCurrent` view
+- **Risk model:** scikit-learn gradient boosting, trained offline by `backend/scripts/train_risk_model.py`; the API serves its stored predictions and needs no ML libraries
+- **Database:** MySQL 8.4, running locally. The schema in `database/` has 23 tables in 3NF, CHECK constraints, foreign keys with delete rules, 6 triggers and the `CellRiskCurrent` view. It ran on Google Cloud SQL through Stage 4; the same data now runs on a local server, restored from the Cloud SQL export
 - **Other tools/libraries:**
   - Data loading (`database/loader/load_data.py`): pandas, NumPy, scikit-learn (BallTree nearest-station search)
   - Outside services: OSRM (routing), Nominatim (place search), Open-Meteo (current weather), Esri and CARTO map tiles. The app falls back to built-in offline versions of the first three when they don't answer.
   - Testing: pytest, Vitest with Testing Library, and Playwright for end-to-end tests
-  - Cloud SQL Auth Proxy for local development
 
 ### How the pieces fit
 
 ```mermaid
 flowchart LR
   U[Browser<br/>React + Leaflet] -- "/api (JSON)" --> A[Flask API]
-  A -- SQL --> P[Cloud SQL Auth Proxy] --> D[(MySQL 8<br/>Google Cloud SQL)]
+  A -- SQL --> D[(MySQL 8.4<br/>local server)]
   A --> R[OSRM routing]
   A --> G[Nominatim place search]
   A --> W[Open-Meteo weather]
@@ -71,7 +71,7 @@ Each crash is linked to a nearby weather station (within 50 km; 6.6 km on averag
 
 ```
 ├── README.md            # This file
-├── SETUP.md             # Full setup, Cloud SQL connection, commands and tests
+├── SETUP.md             # Full setup, local database, commands and tests
 ├── TeamInfo.md          # Team details
 ├── doc/                 # Proposal, Stage 2 database design, ER diagram
 ├── images/              # UI mockup
@@ -81,14 +81,16 @@ Each crash is linked to a nearby weather station (within 50 km; 6.6 km on averag
 ├── backend/             # Flask API
 │   ├── app/             #   API routes (api/), risk models (risk/), routing/geocoding/weather services, jobs
 │   ├── tests/           #   pytest tests
-│   └── scripts/         #   smoke_test.py: checks a real database, such as Cloud SQL
-└── database/            # schema.sql, triggers.sql, views.sql, seed_lookups.sql,
+│   └── scripts/         #   smoke_test.py: checks the full database end to end
+│   └── scripts/         #   train_risk_model.py: trains the risk model, fills CellRiskML
+└── database/            # schema.sql, triggers.sql, procedures.sql, views.sql, search_index.sql,
+                         # seed_lookups.sql,
                          # demo_seed.sql (Illinois sample), loader/load_data.py (FARS + GHCN + CRSS loader)
 ```
 
 ## Setup Instructions
 
-You need Python 3.10+, Node.js 18+ (20+ for the browser tests) and access to the team's Cloud SQL instance. [`SETUP.md`](SETUP.md) has every step in detail; this is the short version for Windows PowerShell.
+You need Python 3.10+, Node.js 18+ (20+ for the browser tests) and a local MySQL 8.4 server. [`SETUP.md`](SETUP.md) has every step in detail; this is the short version for Windows PowerShell.
 
 1. Clone the repository:
    ```
@@ -108,9 +110,14 @@ You need Python 3.10+, Node.js 18+ (20+ for the browser tests) and access to the
    cd ..\frontend
    npm install
    ```
-4. Start the Cloud SQL Auth Proxy in its own window and leave it running. Install the Google Cloud CLI and run `gcloud auth application-default login` first.
+4. Start MySQL on 127.0.0.1:3306 and load the database. The Cloud SQL export restores the full
+   data in about a minute; [`SETUP.md`](SETUP.md) section 4 has the exact commands.
    ```powershell
-   .\cloud-sql-proxy.exe --port 3306 cs411-512805:REGION:INSTANCE
+   mysql -u root -p -e "source C:/path/to/Cloud_SQL_Export.sql"
+   mysql -u root resql < database/views.sql
+   mysql -u root resql < database/triggers.sql
+   mysql -u root resql < database/procedures.sql
+   mysql -u root resql < database/search_index.sql
    ```
 5. Check the connection and start the API from `backend`, with the venv active:
    ```powershell
@@ -123,7 +130,7 @@ You need Python 3.10+, Node.js 18+ (20+ for the browser tests) and access to the
    npm run dev                        # open http://localhost:5173
    ```
 
-To try the app without Cloud SQL, use a local MySQL and load the Illinois sample with `flask --app wsgi init-db --demo` (see SETUP.md, section 4).
+To try the app without the full export, load the Illinois sample instead with `flask --app wsgi init-db --demo` (see SETUP.md, section 4b). The sample covers 2024 only, so the risk model cannot be trained on it: set `RISK_MODEL=stage2_view` for that database.
 
 ## Tests
 
@@ -134,11 +141,16 @@ To try the app without Cloud SQL, use a local MySQL and load the Illinois sample
 | End-to-end (Playwright: real API, web app and a local MySQL) | `cd frontend; npm run test:e2e` | 16 tests, plus 3 more on a copy of real data |
 | Smoke test against a real database | `cd backend; python scripts\smoke_test.py [--write]` | schema, data and every API endpoint |
 
-The tests never touch Cloud SQL; they use local databases (see SETUP.md, section 3).
+The tests never touch `resql`, the database the app serves; they use separate local databases (see SETUP.md, section 3).
 
 ## Project Documents
 
 - Stage 1 proposal: [`doc/Project_Proposal.md`](doc/Project_Proposal.md)
 - Stage 2 database design: [`doc/stage2_database_design-p2.md`](doc/stage2_database_design-p2.md)
+- Project report: [`doc/project_report.md`](doc/project_report.md)
+- Project video: [Google Drive](https://drive.google.com/file/d/12QMFOGuZ79QRgrYwYi7p0VioX1xXH234/view?usp=sharing)
+- Risk model: [`doc/risk_model.md`](doc/risk_model.md)
+- Advanced database programs: [`doc/advanced_database_programs.md`](doc/advanced_database_programs.md)
+- Keyword search: [`doc/keyword_search.md`](doc/keyword_search.md)
 - ER diagram: [`doc/er_diagram.mmd`](doc/er_diagram.mmd)
 - UI mockup: [`images/ui-mockup.png`](images/ui-mockup.png)

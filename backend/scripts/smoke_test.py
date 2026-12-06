@@ -58,10 +58,20 @@ EXPECTED = {
     "Subscription": ["subscription_id", "location_id", "condition_id", "alert_threshold", "baseline_score",
                      "is_active", "created_at"],
     "Alert": ["alert_id", "subscription_id", "risk_score_at_send", "sent_at"],
+    "CellRiskML": ["cell_id", "condition_id", "predicted_rate", "model_version", "computed_at"],
+    "RiskModelCalibration": ["model_version", "scale_k", "shape_alpha", "trained_at"],
 }
 VIEW = ("CellRiskCurrent", ["cell_id", "condition_id", "crash_count", "fatality_count", "recent_reports", "risk_score"])
 TRIGGERS = ["trg_crashreport_review_bi", "trg_crashreport_review_bu", "trg_person_vehicle_bi",
             "trg_person_vehicle_bu", "trg_routerequest_choice_bi", "trg_routerequest_choice_bu"]
+#: Triggers the app depends on rather than merely enforces a rule with: without this one the
+#: moderation history on the Reports page is empty, so it is a FAIL and not a WARN.
+REQUIRED_TRIGGERS = ["trg_crashreport_status_log"]
+#: The alert job is a single CALL, so a missing procedure breaks it outright.
+PROCEDURES = ["sp_run_subscription_alerts"]
+#: (table, index) pairs the app needs. A database restored from the Cloud SQL export predates
+#: the FULLTEXT index, so it has to be added with database/search_index.sql.
+INDEXES = [("CrashReport", "ft_report_reason", "keyword search cannot rank report text")]
 AUTO_INCREMENT = ["AppUser.user_id", "SavedLocation.location_id", "CrashReport.report_id", "RouteRequest.route_id",
                   "Subscription.subscription_id", "Alert.alert_id"]
 
@@ -143,9 +153,11 @@ def check_database(conn, rep: Report) -> dict:
         if table in have and col in have[table] and "auto_increment" not in have[table][col]:
             rep.fail(f"{ref} must be AUTO_INCREMENT; the app inserts rows without an id")
 
-    rep.section("3. View and triggers")
-    views = {r["t"] for r in q(conn, "SELECT table_name AS t FROM information_schema.views WHERE table_schema = DATABASE()")}
-    if VIEW[0] not in views:
+    rep.section("3. View, triggers and procedures")
+    # MySQL on a case-insensitive filesystem (macOS, lower_case_table_names=2) stores view
+    # names in lowercase, so compare without case.
+    views = {r["t"].lower() for r in q(conn, "SELECT table_name AS t FROM information_schema.views WHERE table_schema = DATABASE()")}
+    if VIEW[0].lower() not in views:
         rep.fail(f"view {VIEW[0]} is missing; risk scores and route analysis need it (database/views.sql)")
     else:
         try:
@@ -157,6 +169,29 @@ def check_database(conn, rep: Report) -> dict:
                                         "WHERE trigger_schema = DATABASE()")}
     for t in TRIGGERS:
         (rep.ok if t in triggers else rep.warn)(f"trigger {t} {'present' if t in triggers else 'missing (rule not enforced in the database)'}")
+    for t in REQUIRED_TRIGGERS:
+        if t in triggers:
+            rep.ok(f"trigger {t} present")
+        else:
+            rep.fail(f"trigger {t} is missing; report moderation history stays empty "
+                     f"(run database/triggers.sql)")
+    routines = {r["n"] for r in q(conn, "SELECT routine_name AS n FROM information_schema.routines "
+                                        "WHERE routine_schema = DATABASE() AND routine_type = 'PROCEDURE'")}
+    for name in PROCEDURES:
+        if name in routines:
+            rep.ok(f"procedure {name} present")
+        else:
+            rep.fail(f"procedure {name} is missing; the alert job calls it "
+                     f"(run database/procedures.sql)")
+    indexes = {(r["t"], r["i"]) for r in q(conn, "SELECT table_name AS t, index_name AS i "
+                                                 "FROM information_schema.statistics "
+                                                 "WHERE table_schema = DATABASE()")}
+    for table, index, consequence in INDEXES:
+        if (table, index) in indexes:
+            rep.ok(f"index {index} on {table} present")
+        else:
+            rep.fail(f"index {index} on {table} is missing; {consequence} "
+                     f"(run database/search_index.sql)")
     if missing_tables:
         return {"usable": False}
 
@@ -177,7 +212,7 @@ def check_database(conn, rep: Report) -> dict:
     rep.section("5. Data")
     counts = {t: q(conn, f"SELECT COUNT(*) AS n FROM {t}")[0]["n"] for t in EXPECTED}
     for t in ("Crash", "CrashSite", "Vehicle", "Person", "WeatherStation", "DailyWeather", "GridCell", "CellRiskScore",
-              "AppUser", "SavedLocation", "CrashReport", "RouteRequest", "Subscription", "Alert"):
+              "CellRiskML", "AppUser", "SavedLocation", "CrashReport", "RouteRequest", "Subscription", "Alert"):
         print(f"        {t:<16} {counts[t]:>12,}")
     (rep.ok if counts["Crash"] else rep.fail)(f"{counts['Crash']:,} crashes loaded")
     if counts["Crash"] and not counts["CellRiskScore"]:
@@ -192,6 +227,17 @@ def check_database(conn, rep: Report) -> dict:
     years = [r["y"] for r in q(conn, "SELECT DISTINCT data_year AS y FROM Crash ORDER BY y")]
     if years:
         rep.ok(f"crash years: {', '.join(map(str, years))}")
+
+    # The ML model only needs these when RISK_MODEL=ml; without them the app falls back to the
+    # Stage 2 view, so an untrained database is a warning, not a failure.
+    cal = q(conn, "SELECT model_version, scale_k, shape_alpha FROM RiskModelCalibration "
+                  "ORDER BY trained_at DESC LIMIT 1")
+    if not counts["CellRiskML"] or not cal:
+        rep.warn("no trained risk model (CellRiskML/RiskModelCalibration are empty); "
+                 "run `python scripts/train_risk_model.py` to use RISK_MODEL=ml")
+    else:
+        rep.ok(f"risk model '{cal[0]['model_version']}' has {counts['CellRiskML']:,} predictions "
+               f"(K={float(cal[0]['scale_k']):.4f}, alpha={float(cal[0]['shape_alpha']):.4f})")
     return {"usable": counts["Crash"] > 0}
 
 
@@ -256,6 +302,9 @@ def check_api(rep: Report, write: bool, admin: tuple[str, str] | None) -> None:
     step("GET /api/cells", lambda: f"{len(call('GET', '/api/cells', query_string={**box, 'condition_id': 1})['cells'])} cells")
     step("GET /api/cells/<cell>", lambda: f"{call('GET', '/api/cells/' + cr['cell_id'])['stats']['crashes']} crashes")
     step("GET /api/reports", lambda: f"{len(call('GET', '/api/reports')['reports'])} visible reports")
+    step("GET /api/search (keyword)", lambda: (lambda s: f"'rain' -> {len(s['reports'])} report phrases, "
+                                                         f"{len(s['places'])} places, {len(s['conditions'])} conditions"
+                                              )(call("GET", "/api/search", query_string={"q": "rain"})))
     trip = {"origin": {"lat": cr["latitude"], "lon": cr["longitude"]},
             "destination": {"lat": cr["latitude"] + 0.4, "lon": cr["longitude"] + 0.4},
             "conditions": {"weather": "dry", "time_of_day": "afternoon"}}

@@ -237,12 +237,21 @@ function Alerts({ isAdmin }: { isAdmin: boolean }) {
       </section>
       <section className="panel" aria-labelledby="alerts-title">
         <h1 id="alerts-title" className="panel-title">Alerts</h1>
-        {isAdmin && (
+        {/* Both buttons call the sp_run_subscription_alerts stored procedure: it does the whole
+            sweep in the database. Anyone can run it over their own subscriptions; an admin can
+            run it for everybody, which is what the nightly job does. */}
+        <div className="card-actions">
           <button type="button" className="secondary-button" onClick={() => act(async () => {
             const r = await api.runAlerts();
             setMessage(`Checked ${r.checked} subscriptions, sent ${r.alerts_created} alerts.`);
-          })}>Run alert job now</button>
-        )}
+          })}>Check my subscriptions now</button>
+          {isAdmin && (
+            <button type="button" className="secondary-button" onClick={() => act(async () => {
+              const r = await api.runAlerts('all');
+              setMessage(`Checked ${r.checked} subscriptions across all users, sent ${r.alerts_created} alerts.`);
+            })}>Run alert job now</button>
+          )}
+        </div>
         {alerts.length === 0 ? <p className="muted">No alerts yet.</p> : (
           <ul className="card-list">
             {alerts.map((a) => (

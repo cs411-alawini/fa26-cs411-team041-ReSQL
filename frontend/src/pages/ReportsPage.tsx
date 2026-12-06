@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Marker, Popup } from 'react-leaflet';
-import { AlertTriangle, Check, Flag, Pencil, ThumbsUp, Trash2 } from 'lucide-react';
+import { AlertTriangle, Check, Flag, History, Pencil, ThumbsUp, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
-import type { Place, Report } from '../api/types';
+import type { ModerationEntry, Place, Report } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import MapView, { pinIcon } from '../components/MapView';
 import PlaceInput from '../components/PlaceInput';
@@ -18,6 +18,8 @@ export default function ReportsPage() {
   const [editing, setEditing] = useState<number | null>(null);
   const [editReason, setEditReason] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [history, setHistory] = useState<Record<number, ModerationEntry[]>>({});
 
   const load = useCallback(() => {
     const q = filter === 'mine' ? { mine: 1 } : filter === 'active' ? { status: 'active' } : undefined;
@@ -27,6 +29,25 @@ export default function ReportsPage() {
 
   const act = async (fn: () => Promise<unknown>) => {
     try { await fn(); setError(null); load(); } catch (e) { setError((e as Error).message); }
+  };
+
+  // One moderation decision can remove more than the report the admin picked: the transaction
+  // also sweeps up that author's other downvoted reports in the same cell, so say what it did.
+  const moderate = (report: Report, status: Report['status']) => act(async () => {
+    const result = await api.moderate(report.report_id, status);
+    const extra = result.also_removed;
+    setNotice(
+      extra.length === 0
+        ? `Report ${report.report_id} is now ${status} (net votes ${result.net_votes}).`
+        : `Report ${report.report_id} is now ${status}. Also removed ${extra.length} other downvoted `
+          + `report${extra.length === 1 ? '' : 's'} by ${report.author} in the same area: `
+          + extra.map((e) => `#${e.report_id} (${e.net_votes})`).join(', ') + '.');
+    if (history[report.report_id]) await showHistory(report.report_id);
+  });
+
+  const showHistory = async (reportId: number) => {
+    const { history: entries } = await api.reportHistory(reportId);
+    setHistory((h) => ({ ...h, [reportId]: entries }));
   };
 
   const submit = (e: FormEvent) => {
@@ -55,6 +76,11 @@ export default function ReportsPage() {
           <p className="muted"><Link to="/profile">Sign in</Link> to submit reports and vote on them.</p>
         )}
         {error && <p className="error-text" role="alert">{error}</p>}
+        {notice && (
+          <p className="notice-text" role="status" data-testid="moderation-notice">
+            {notice} <button type="button" className="link-button" onClick={() => setNotice(null)}>Dismiss</button>
+          </p>
+        )}
 
         <div className="tabs compact" role="tablist" aria-label="Filter reports">
           {(['all', 'active', ...(user ? ['mine'] : [])] as ('all' | 'active' | 'mine')[]).map((f) => (
@@ -116,14 +142,34 @@ export default function ReportsPage() {
                             aria-label={`Delete report ${r.report_id}`}><Trash2 size={16} /> Delete</button>
                   )}
                   {user?.role === 'admin' && (
-                    <select aria-label={`Moderate report ${r.report_id}`} value={r.status}
-                            onChange={(e) => act(() => api.moderate(r.report_id, e.target.value as Report['status']))}>
-                      <option value="active">Active</option>
-                      <option value="resolved">Resolved</option>
-                      <option value="removed">Removed</option>
-                    </select>
+                    <>
+                      <select aria-label={`Moderate report ${r.report_id}`} value={r.status}
+                              onChange={(e) => moderate(r, e.target.value as Report['status'])}>
+                        <option value="active">Active</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="removed">Removed</option>
+                      </select>
+                      <button type="button" className="secondary-button" aria-label={`Moderation history for report ${r.report_id}`}
+                              aria-expanded={!!history[r.report_id]}
+                              onClick={() => (history[r.report_id]
+                                ? setHistory(({ [r.report_id]: _drop, ...rest }) => rest)
+                                : act(() => showHistory(r.report_id)))}>
+                        <History size={16} /> History
+                      </button>
+                    </>
                   )}
                 </div>
+                {history[r.report_id] && (
+                  <ul className="sub-list" aria-label={`Status changes for report ${r.report_id}`}>
+                    {history[r.report_id].length === 0 && <li className="muted small">No status changes yet.</li>}
+                    {history[r.report_id].map((h) => (
+                      <li key={h.log_id} className="muted small">
+                        {h.old_status} &rarr; {h.new_status} · {formatDateTime(h.changed_at)}
+                        {h.changed_by ? ` · ${h.changed_by}` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             );
           })}

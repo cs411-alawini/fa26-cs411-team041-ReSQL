@@ -184,6 +184,35 @@ CREATE TABLE CellRiskScore (
     REFERENCES ConditionProfile (condition_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- The ML risk model's output, one expected crash rate per cell and condition, written by
+-- backend/scripts/train_risk_model.py. The app reads it through backend/app/risk/ml.py; the
+-- API never runs the model itself.
+CREATE TABLE CellRiskML (
+  cell_id         VARCHAR(12)   NOT NULL,
+  condition_id    TINYINT       NOT NULL,
+  predicted_rate  DECIMAL(10,5) NOT NULL,   -- fatal crashes per year expected in this cell
+  model_version   VARCHAR(32)   NOT NULL,
+  computed_at     DATETIME      NOT NULL,
+  PRIMARY KEY (cell_id, condition_id),
+  CONSTRAINT chk_crml_rate CHECK (predicted_rate >= 0),
+  CONSTRAINT fk_crml_cell FOREIGN KEY (cell_id)
+    REFERENCES GridCell (cell_id) ON DELETE CASCADE,
+  CONSTRAINT fk_crml_condition FOREIGN KEY (condition_id)
+    REFERENCES ConditionProfile (condition_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- The curve that turns a predicted rate into the 0-100 score, fitted at training time:
+--   score = 100 * (1 - EXP(-((rate + 0.5 * recent_reports) / scale_k) ** shape_alpha))
+CREATE TABLE RiskModelCalibration (
+  model_version  VARCHAR(32)   NOT NULL,
+  scale_k        DECIMAL(10,6) NOT NULL,
+  shape_alpha    DECIMAL(10,6) NOT NULL,
+  trained_at     DATETIME      NOT NULL,
+  PRIMARY KEY (model_version),
+  CONSTRAINT chk_cal_scale CHECK (scale_k > 0),
+  CONSTRAINT chk_cal_shape CHECK (shape_alpha > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ---------------------------------------------------------------------------
 -- Application entities
 -- ---------------------------------------------------------------------------
@@ -235,7 +264,11 @@ CREATE TABLE CrashReport (
   CONSTRAINT chk_report_status CHECK (status IN ('active','resolved','removed')),
   CONSTRAINT chk_report_lat CHECK (latitude BETWEEN -90 AND 90),
   CONSTRAINT chk_report_lon CHECK (longitude BETWEEN -180 AND 180),
-  INDEX idx_report_reported_at (reported_at)
+  INDEX idx_report_reported_at (reported_at),
+  -- Keyword search over what people wrote. InnoDB indexes words of at least
+  -- innodb_ft_min_token_size characters (3 by default), so the search also runs a
+  -- LIKE to catch shorter words and partial ones; see backend/app/api/search.py.
+  FULLTEXT KEY ft_report_reason (reason)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE ReportCell (
@@ -246,6 +279,26 @@ CREATE TABLE ReportCell (
     REFERENCES CrashReport (report_id) ON DELETE CASCADE,
   CONSTRAINT fk_rc_cell FOREIGN KEY (cell_id)
     REFERENCES GridCell (cell_id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Every status change a report goes through, written by trg_crashreport_status_log.
+-- Gives admins an audit trail: who changed what, and when.
+CREATE TABLE ModerationLog (
+  log_id      INT          NOT NULL AUTO_INCREMENT,
+  report_id   INT          NOT NULL,
+  old_status  VARCHAR(20)  NOT NULL,
+  new_status  VARCHAR(20)  NOT NULL,
+  changed_by  INT          NULL,          -- NULL when no moderator was recorded
+  changed_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (log_id),
+  CONSTRAINT fk_mlog_report FOREIGN KEY (report_id)
+    REFERENCES CrashReport (report_id) ON DELETE CASCADE,
+  CONSTRAINT fk_mlog_user FOREIGN KEY (changed_by)
+    REFERENCES AppUser (user_id) ON DELETE SET NULL,
+  CONSTRAINT chk_mlog_old CHECK (old_status IN ('active','resolved','removed')),
+  CONSTRAINT chk_mlog_new CHECK (new_status IN ('active','resolved','removed')),
+  CONSTRAINT chk_mlog_change CHECK (old_status <> new_status),
+  INDEX idx_mlog_report (report_id, changed_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE ReportVote (

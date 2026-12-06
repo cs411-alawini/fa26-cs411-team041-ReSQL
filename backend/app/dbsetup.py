@@ -5,7 +5,7 @@ import os
 import re
 
 DATABASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "database"))
-SCHEMA_FILES = ("schema.sql", "triggers.sql", "views.sql", "seed_lookups.sql")
+SCHEMA_FILES = ("schema.sql", "triggers.sql", "procedures.sql", "views.sql", "seed_lookups.sql")
 
 
 def split_sql(text: str) -> list[str]:

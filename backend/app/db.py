@@ -68,9 +68,31 @@ def commit() -> None:
     get_db().commit()
 
 
+#: Isolation levels a caller may ask for. Whitelisted because the level cannot be a bound
+#: parameter: MySQL only accepts it as literal SQL.
+ISOLATION_LEVELS = frozenset({
+    "READ UNCOMMITTED", "READ COMMITTED", "REPEATABLE READ", "SERIALIZABLE",
+})
+
+
 @contextmanager
-def transaction() -> Iterator[pymysql.connections.Connection]:
+def transaction(isolation: str | None = None) -> Iterator[pymysql.connections.Connection]:
+    """Run a block as one transaction.
+
+    With `isolation` the level is set for this transaction only (MySQL's `SET TRANSACTION`
+    without SESSION or GLOBAL), so the rest of the request keeps the server default of
+    REPEATABLE READ. The level has to be chosen before the transaction opens, so any reads
+    already made in this request are rolled back first; they are only reads.
+    """
     db = get_db()
+    if isolation is not None:
+        level = isolation.upper()
+        if level not in ISOLATION_LEVELS:
+            raise ValueError(f"Unknown isolation level {isolation!r}")
+        db.rollback()
+        with db.cursor() as cur:
+            cur.execute(f"SET TRANSACTION ISOLATION LEVEL {level}")
+        db.begin()
     try:
         yield db
         db.commit()
