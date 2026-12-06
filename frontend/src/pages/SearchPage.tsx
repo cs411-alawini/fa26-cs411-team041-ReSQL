@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { CircleMarker, Popup } from 'react-leaflet';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Search, X } from 'lucide-react';
+import { CloudRain, MapPin, MessageSquare, Search, X } from 'lucide-react';
 import { api } from '../api/client';
-import type { CrashDetail, CrashRow, CrashSearchResponse, CrashStats, Lookups } from '../api/types';
+import type {
+  CrashDetail, CrashRow, CrashSearchResponse, CrashStats, KeywordSearchResponse, Lookups,
+} from '../api/types';
 import MapView, { type Bounds } from '../components/MapView';
-import { formatDate, formatHour, LIGHT_LABELS, MONTHS, placeName, WEATHER_LABELS } from '../utils/format';
+import { formatDate, formatDateTime, formatHour, LIGHT_LABELS, MONTHS, placeName, WEATHER_LABELS } from '../utils/format';
 
 const PAGE = 50;
 
@@ -35,6 +37,9 @@ export default function SearchPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<CrashDetail | null>(null);
+  const [keyword, setKeyword] = useState('');
+  const [hits, setHits] = useState<KeywordSearchResponse | null>(null);
+  const [keywordBusy, setKeywordBusy] = useState(false);
 
   useEffect(() => { api.lookups().then(setLookups).catch((e) => setError(e.message)); }, []);
   useEffect(() => {
@@ -76,6 +81,30 @@ export default function SearchPage() {
   };
 
   const set = (k: keyof Filters, v: string) => setFilters((f) => ({ ...f, [k]: v, ...(k === 'state_code' ? { county_code: '' } : {}) }));
+
+  // The keyword box searches the text in the database: what people wrote in their reports,
+  // county and state names, and the weather and light vocabularies. Its results are a way in
+  // to the filters below, not a dead end.
+  const runKeyword = async (e: FormEvent) => {
+    e.preventDefault();
+    const q = keyword.trim();
+    if (q.length < 2) { setError('Type at least 2 characters to search by keyword.'); return; }
+    setKeywordBusy(true);
+    setError(null);
+    try {
+      setHits(await api.keywordSearch(q));
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setKeywordBusy(false);
+    }
+  };
+
+  const applyFilters = (patch: Partial<Filters>) => {
+    setFilters((f) => ({ ...f, ...patch }));
+    setHits(null);
+  };
+
   const openDetail = (c: CrashRow) => api.crashDetail(c.data_year, c.st_case).then(setDetail).catch((e) => setError(e.message));
 
   return (
@@ -83,6 +112,78 @@ export default function SearchPage() {
       <aside className="panel filter-panel" aria-labelledby="search-title">
         <h1 id="search-title" className="panel-title"><Search size={22} aria-hidden /> Search crashes</h1>
         <p className="panel-subtitle">Fatal crashes from NHTSA FARS, joined with the NOAA weather station reading for the same day.</p>
+
+        <form onSubmit={runKeyword} className="keyword-search">
+          <label htmlFor="keyword">Keyword</label>
+          <div className="keyword-row">
+            <input id="keyword" type="search" value={keyword} maxLength={100} data-testid="keyword-input"
+                   placeholder="black ice, Champaign, rain…" onChange={(e) => setKeyword(e.target.value)} />
+            <button type="submit" className="primary-button" disabled={keywordBusy} data-testid="keyword-button">
+              {keywordBusy ? '…' : 'Go'}
+            </button>
+          </div>
+          <span className="muted small">Searches report text, county and state names, and the weather and light conditions.</span>
+        </form>
+
+        {hits && (
+          <div className="keyword-results" data-testid="keyword-results">
+            <div className="keyword-head">
+              <strong>{hits.total} match{hits.total === 1 ? '' : 'es'} for “{hits.query}”</strong>
+              <button type="button" className="link-button" onClick={() => setHits(null)}>Clear</button>
+            </div>
+            {hits.total === 0 && <p className="muted small">Nothing matched. Try fewer words.</p>}
+
+            {hits.places.length > 0 && (
+              <>
+                <h3 className="keyword-group"><MapPin size={14} aria-hidden /> Places</h3>
+                <ul className="keyword-list" aria-label="Matching places">
+                  {hits.places.map((p) => (
+                    <li key={`${p.state_code}-${p.county_code}`}>
+                      <button type="button" className="link-button"
+                              onClick={() => applyFilters({ area: 'state', state_code: String(p.state_code), county_code: String(p.county_code) })}>
+                        {placeName(p.county_name)}, {p.state_name}
+                      </button>
+                      <span className="muted small"> · {p.crash_count.toLocaleString()} crashes, {p.fatality_count.toLocaleString()} killed</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            {hits.conditions.length > 0 && (
+              <>
+                <h3 className="keyword-group"><CloudRain size={14} aria-hidden /> Conditions</h3>
+                <ul className="keyword-list" aria-label="Matching conditions">
+                  {hits.conditions.map((c) => (
+                    <li key={`${c.kind}-${c.code}`}>
+                      <button type="button" className="link-button"
+                              onClick={() => applyFilters(c.kind === 'weather' ? { weather_group: c.grp } : { light_group: c.grp })}>
+                        {c.description}
+                      </button>
+                      <span className="muted small"> · {c.kind}, {c.crash_count.toLocaleString()} crashes</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            {hits.reports.length > 0 && (
+              <>
+                <h3 className="keyword-group"><MessageSquare size={14} aria-hidden /> Community reports</h3>
+                <ul className="keyword-list" aria-label="Matching reports">
+                  {hits.reports.map((r) => (
+                    <li key={r.report_id}>
+                      <span>{r.reason}</span>
+                      {r.report_count > 1 && <span className="count-chip"> ×{r.report_count}</span>}
+                      <span className="muted small"> · {r.report_count > 1 ? 'latest ' : ''}{r.author}, {formatDateTime(r.reported_at)}
+                        {r.confirms > 0 ? ` · ${r.confirms} confirmed` : ''}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        )}
 
         <fieldset className="field radio-group">
           <legend>Area</legend>

@@ -69,6 +69,9 @@ TRIGGERS = ["trg_crashreport_review_bi", "trg_crashreport_review_bu", "trg_perso
 REQUIRED_TRIGGERS = ["trg_crashreport_status_log"]
 #: The alert job is a single CALL, so a missing procedure breaks it outright.
 PROCEDURES = ["sp_run_subscription_alerts"]
+#: (table, index) pairs the app needs. A database restored from the Cloud SQL export predates
+#: the FULLTEXT index, so it has to be added with database/search_index.sql.
+INDEXES = [("CrashReport", "ft_report_reason", "keyword search cannot rank report text")]
 AUTO_INCREMENT = ["AppUser.user_id", "SavedLocation.location_id", "CrashReport.report_id", "RouteRequest.route_id",
                   "Subscription.subscription_id", "Alert.alert_id"]
 
@@ -180,6 +183,15 @@ def check_database(conn, rep: Report) -> dict:
         else:
             rep.fail(f"procedure {name} is missing; the alert job calls it "
                      f"(run database/procedures.sql)")
+    indexes = {(r["t"], r["i"]) for r in q(conn, "SELECT table_name AS t, index_name AS i "
+                                                 "FROM information_schema.statistics "
+                                                 "WHERE table_schema = DATABASE()")}
+    for table, index, consequence in INDEXES:
+        if (table, index) in indexes:
+            rep.ok(f"index {index} on {table} present")
+        else:
+            rep.fail(f"index {index} on {table} is missing; {consequence} "
+                     f"(run database/search_index.sql)")
     if missing_tables:
         return {"usable": False}
 
@@ -290,6 +302,9 @@ def check_api(rep: Report, write: bool, admin: tuple[str, str] | None) -> None:
     step("GET /api/cells", lambda: f"{len(call('GET', '/api/cells', query_string={**box, 'condition_id': 1})['cells'])} cells")
     step("GET /api/cells/<cell>", lambda: f"{call('GET', '/api/cells/' + cr['cell_id'])['stats']['crashes']} crashes")
     step("GET /api/reports", lambda: f"{len(call('GET', '/api/reports')['reports'])} visible reports")
+    step("GET /api/search (keyword)", lambda: (lambda s: f"'rain' -> {len(s['reports'])} report phrases, "
+                                                         f"{len(s['places'])} places, {len(s['conditions'])} conditions"
+                                              )(call("GET", "/api/search", query_string={"q": "rain"})))
     trip = {"origin": {"lat": cr["latitude"], "lon": cr["longitude"]},
             "destination": {"lat": cr["latitude"] + 0.4, "lon": cr["longitude"] + 0.4},
             "conditions": {"weather": "dry", "time_of_day": "afternoon"}}

@@ -264,7 +264,11 @@ CREATE TABLE CrashReport (
   CONSTRAINT chk_report_status CHECK (status IN ('active','resolved','removed')),
   CONSTRAINT chk_report_lat CHECK (latitude BETWEEN -90 AND 90),
   CONSTRAINT chk_report_lon CHECK (longitude BETWEEN -180 AND 180),
-  INDEX idx_report_reported_at (reported_at)
+  INDEX idx_report_reported_at (reported_at),
+  -- Keyword search over what people wrote. InnoDB indexes words of at least
+  -- innodb_ft_min_token_size characters (3 by default), so the search also runs a
+  -- LIKE to catch shorter words and partial ones; see backend/app/api/search.py.
+  FULLTEXT KEY ft_report_reason (reason)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE ReportCell (

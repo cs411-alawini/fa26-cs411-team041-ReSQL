@@ -50,8 +50,8 @@ def create_app(overrides: dict | None = None) -> Flask:
     register_error_handlers(app)
     app.teardown_appcontext(close_db)
 
-    from .api import crashes, locations, meta, reports, routes, subscriptions, users
-    for module in (meta, users, crashes, locations, reports, routes, subscriptions):
+    from .api import crashes, locations, meta, reports, routes, search, subscriptions, users
+    for module in (meta, users, crashes, locations, reports, routes, search, subscriptions):
         app.register_blueprint(module.bp, url_prefix="/api")
 
     _serve_frontend(app)

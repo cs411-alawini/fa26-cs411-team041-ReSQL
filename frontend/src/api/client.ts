@@ -1,8 +1,8 @@
 // Fetch wrapper for the Flask API. Every backend error arrives as {"error": {"code", "message"}}.
 import type {
-  Alert, AnalyzeResponse, AuthResponse, CrashDetail, CrashSearchResponse, CrashStats, Lookups,
-  ModerateResult, ModerationEntry, Place, Report, ResolvedConditions, RouteConditionsInput,
-  RouteHistoryItem, SavedLocation, Subscription, User,
+  Alert, AnalyzeResponse, AuthResponse, CrashDetail, CrashSearchResponse, CrashStats,
+  KeywordSearchResponse, Lookups, ModerateResult, ModerationEntry, Place, Report,
+  ResolvedConditions, RouteConditionsInput, RouteHistoryItem, SavedLocation, Subscription, User,
 } from './types';
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? '';
@@ -140,6 +140,8 @@ export const api = {
   unvote: (id: number) => request<{ report: Report }>('DELETE', `/reports/${id}/vote`),
   moderate: (id: number, status: 'active' | 'resolved' | 'removed') =>
     request<ModerateResult>('PATCH', `/reports/${id}/moderate`, { status }),
+  keywordSearch: (q: string, limit?: number) =>
+    request<KeywordSearchResponse>('GET', '/search', undefined, { q, limit }),
   reportHistory: (id: number) =>
     request<{ history: ModerationEntry[] }>('GET', `/reports/${id}/history`),
 

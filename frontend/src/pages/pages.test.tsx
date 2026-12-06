@@ -26,6 +26,7 @@ vi.mock('../api/client', async (orig) => {
       createSubscription: fn(), updateSubscription: fn(), deleteSubscription: fn(), runAlerts: fn(), reports: fn(),
       createReport: fn(), updateReport: fn(), deleteReport: fn(), vote: fn(), unvote: fn(), moderate: fn(), reportHistory: fn(),
       searchCrashes: fn(), crashStats: fn(), crashDetail: fn(), counties: fn(), updateProfile: fn(), deleteAccount: fn(),
+      keywordSearch: fn(),
     },
   };
 });
@@ -263,6 +264,58 @@ describe('SearchPage', () => {
     expect(screen.getByText('100%')).toBeInTheDocument();          // rain at the nearest station
     await userEvent.click(screen.getByRole('cell', { name: 'Interstate' }));
     expect(await screen.findByRole('dialog')).toHaveTextContent('WILLARD AP');
+  });
+
+  it('searches by keyword and shows the three kinds of match', async () => {
+    m.keywordSearch.mockResolvedValue({
+      query: 'ice',
+      matched_words: '+ice*',
+      reports: [{ report_id: 1, latitude: 40.1, longitude: -88.2, reason: 'Black ice on bridge', status: 'active',
+                  reported_at: '2026-12-01T10:00:00Z', author: 'Adhi', cell_id: '401_-883', confirms: 2, flags: 0, relevance: 2.68, report_count: 12 }],
+      places: [{ state_code: 17, state_name: 'Illinois', county_code: 19, county_name: 'CHAMPAIGN',
+                 crash_count: 43, fatality_count: 47, sample_cell: '401_-883' }],
+      conditions: [{ kind: 'weather', code: 4, description: 'Snow', grp: 'snow_ice', crash_count: 887 }],
+      total: 3,
+    });
+    renderWithProviders(<SearchPage />);
+    await userEvent.type(screen.getByTestId('keyword-input'), 'ice');
+    await userEvent.click(screen.getByTestId('keyword-button'));
+    expect(m.keywordSearch).toHaveBeenCalledWith('ice');
+    const results = await screen.findByTestId('keyword-results');
+    expect(results).toHaveTextContent('3 matches');
+    expect(results).toHaveTextContent('Black ice on bridge');
+    expect(results).toHaveTextContent('\u00d712');
+    expect(results).toHaveTextContent('43 crashes');
+    expect(results).toHaveTextContent('Snow');
+  });
+
+  it('turns a matched place into a crash filter', async () => {
+    m.counties.mockResolvedValue({ counties: [{ county_code: 19, county_name: 'Champaign' }] });
+    m.keywordSearch.mockResolvedValue({
+      query: 'champaign', matched_words: '+champaign*', reports: [], conditions: [], total: 1,
+      places: [{ state_code: 17, state_name: 'Illinois', county_code: 19, county_name: 'CHAMPAIGN',
+                 crash_count: 43, fatality_count: 47, sample_cell: '401_-883' }],
+    });
+    m.searchCrashes.mockResolvedValue({ crashes: [], total: 0, limit: 50, offset: 0 });
+    m.crashStats.mockResolvedValue({ crashes: 0, fatalities: 0, by_weather_group: [], by_light_group: [],
+      by_road_class: [], by_month: [], by_hour: [],
+      station_weather: { crashes_with_station: 0, on_wet_days: 0, on_snow_days: 0, avg_temp_max_c: null } });
+    renderWithProviders(<SearchPage />);
+    await userEvent.type(screen.getByTestId('keyword-input'), 'champaign');
+    await userEvent.click(screen.getByTestId('keyword-button'));
+    await userEvent.click(await screen.findByRole('button', { name: /Champaign, Illinois/ }));
+    expect(screen.queryByTestId('keyword-results')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('search-button'));
+    await waitFor(() => expect(m.searchCrashes).toHaveBeenCalled());
+    expect(m.searchCrashes.mock.calls[0][0]).toMatchObject({ state_code: '17', county_code: '19' });
+  });
+
+  it('will not search for a single character', async () => {
+    renderWithProviders(<SearchPage />);
+    await userEvent.type(screen.getByTestId('keyword-input'), 'i');
+    await userEvent.click(screen.getByTestId('keyword-button'));
+    expect(m.keywordSearch).not.toHaveBeenCalled();
+    expect(await screen.findByRole('alert')).toHaveTextContent('at least 2 characters');
   });
 });
 
